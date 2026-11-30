@@ -32,7 +32,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* Navigation Bar */
 .navbar{
   position:sticky;top:0;z-index:50;
-  background:rgba(255,255,255,.88);backdrop-filter:blur(14px);
+  background:rgba(255,255,255,.9);backdrop-filter:blur(14px);
   border-bottom:1px solid var(--line);
 }
 .navbar-in{
@@ -62,6 +62,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   padding:11px 22px;border-radius:12px;border:1px solid transparent;
   font-weight:600;cursor:pointer;transition:all .18s ease;font-size:.93rem;
+  text-decoration:none;
 }
 .btn-primary{
   background:var(--primary);color:#fff;
@@ -339,21 +340,21 @@ footer a:hover, .footer-btn:hover{color:var(--primary)}
 <!-- TOP NAVBAR -->
 <header class="navbar">
   <div class="navbar-in">
-    <button class="brand" onclick="go('welcome')" aria-label="Home">
+    <button type="button" class="brand" id="brandBtn" aria-label="Home">
       <span class="logo">Rx</span>
       <span>Pharm D Progress Tracker</span>
     </button>
 
     <nav class="nav-links" id="publicNav">
-      <a href="#features" class="nav-link" onclick="go('welcome')">Features</a>
-      <a href="#workflow" class="nav-link" onclick="go('welcome')">How it Works</a>
-      <button class="nav-link" onclick="go('privacy')">Privacy Policy</button>
+      <button type="button" class="nav-link" id="navFeaturesBtn">Features</button>
+      <button type="button" class="nav-link" id="navWorkflowBtn">How it Works</button>
+      <button type="button" class="nav-link" id="navPrivacyBtn">Privacy Policy</button>
     </nav>
 
     <div class="nav-actions">
       <span id="whoami" class="hidden" style="font-size:.86rem;color:var(--ink);font-weight:700"></span>
-      <button id="topCtaBtn" class="btn btn-primary btn-sm" onclick="go('register')">Open Tracker</button>
-      <button id="switchBtn" class="btn btn-ghost btn-sm hidden" onclick="logout()">Switch User</button>
+      <button type="button" id="topCtaBtn" class="btn btn-primary btn-sm">Open Tracker</button>
+      <button type="button" id="switchBtn" class="btn btn-ghost btn-sm hidden">Switch User</button>
     </div>
   </div>
 </header>
@@ -367,8 +368,8 @@ footer a:hover, .footer-btn:hover{color:var(--primary)}
         <h1>Master your Pharm D journey, <span>one day at a time.</span></h1>
         <p class="lead">A dedicated academic and clinical progress tracker built for pharmacy students. Log your subjects, hospital ward rotations, dispensing hours, and research milestones—automatically synced across your sessions.</p>
         <div class="hero-cta-row">
-          <button class="btn btn-primary btn-lg" onclick="go('register')">Start Tracking Free &rarr;</button>
-          <a href="#features" class="btn btn-ghost btn-lg" style="text-decoration:none">Explore Features</a>
+          <button type="button" id="heroStartBtn" class="btn btn-primary btn-lg">Start Tracking Free &rarr;</button>
+          <button type="button" id="heroExploreBtn" class="btn btn-ghost btn-lg">Explore Features</button>
         </div>
         <div class="hero-trust">
           <span>
@@ -461,7 +462,7 @@ footer a:hover, .footer-btn:hover{color:var(--primary)}
           <p>For queries, feedback, or academic collaborations: <a href="mailto:professor.bunny147@gmail.com">professor.bunny147@gmail.com</a></p>
         </div>
       </div>
-      <a class="btn btn-ghost" style="text-decoration:none;color:var(--ink)" href="mailto:professor.bunny147@gmail.com">Send Email</a>
+      <a class="btn btn-ghost" style="color:var(--ink)" href="mailto:professor.bunny147@gmail.com">Send Email</a>
     </div>
   </section>
 
@@ -469,7 +470,7 @@ footer a:hover, .footer-btn:hover{color:var(--primary)}
     <div class="cta-box">
       <h2>Ready to stay consistent with your Pharm D goals?</h2>
       <p>Organize your semester subjects and clinical rotations in one clean dashboard.</p>
-      <button class="btn btn-primary btn-lg" onclick="go('register')">Open My Tracker &rarr;</button>
+      <button type="button" id="ctaOpenBtn" class="btn btn-primary btn-lg">Open My Tracker &rarr;</button>
     </div>
   </div>
 </main>
@@ -477,7 +478,7 @@ footer a:hover, .footer-btn:hover{color:var(--primary)}
 <!-- STUDENT PROFILE / LOGIN VIEW -->
 <main id="view-register" class="hidden">
   <div class="reg-wrap">
-    <button class="back" onclick="go('welcome')">&larr; Back to Home</button>
+    <button type="button" class="back" id="backFromRegBtn">&larr; Back to Home</button>
     <div class="panel">
       <h2>Student Profile</h2>
       <p class="sub">Enter your details to open or resume your personal Pharm D progress tracker.</p>
@@ -518,7 +519,7 @@ footer a:hover, .footer-btn:hover{color:var(--primary)}
         </div>
         <button id="regSubmitBtn" class="btn btn-primary" style="width:100%;margin-top:8px" type="submit">Continue to Tracker &rarr;</button>
         <p style="color:var(--subtle);font-size:.78rem;margin-top:14px;text-align:center">
-          By continuing, you agree to our <button type="button" class="footer-btn" style="font-size:.78rem;text-decoration:underline" onclick="go('privacy')">Privacy Policy</button>.
+          By continuing, you agree to our <button type="button" class="footer-btn" id="regPrivacyBtn" style="font-size:.78rem;text-decoration:underline">Privacy Policy</button>.
         </p>
       </form>
     </div>
@@ -534,25 +535,25 @@ footer a:hover, .footer-btn:hover{color:var(--primary)}
         <div class="meta" id="dMeta"></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-ghost btn-sm" onclick="exportCSV()">Export CSV</button>
-        <button class="btn btn-ghost btn-sm" onclick="exportData()">Backup</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="exportCsvBtn">Export CSV</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="exportJsonBtn">Backup</button>
         <label class="btn btn-ghost btn-sm" style="cursor:pointer">Restore<input type="file" id="importFile" accept=".json" class="hidden"></label>
-        <button class="btn btn-primary" onclick="openEntry()">+ Add Activity</button>
+        <button type="button" class="btn btn-primary" id="addActivityBtn">+ Add Activity</button>
       </div>
     </div>
 
     <div class="toolbar">
       <div class="tabs" id="tabs">
-        <button class="tab active" data-p="day">Daily</button>
-        <button class="tab" data-p="week">Weekly</button>
-        <button class="tab" data-p="month">Monthly</button>
-        <button class="tab" data-p="year">Yearly</button>
+        <button type="button" class="tab active" data-p="day">Daily</button>
+        <button type="button" class="tab" data-p="week">Weekly</button>
+        <button type="button" class="tab" data-p="month">Monthly</button>
+        <button type="button" class="tab" data-p="year">Yearly</button>
       </div>
       <div class="navp">
-        <button class="iconbtn" id="prev" aria-label="Previous">&lsaquo;</button>
+        <button type="button" class="iconbtn" id="prev" aria-label="Previous">&lsaquo;</button>
         <div class="label" id="plabel"></div>
-        <button class="iconbtn" id="next" aria-label="Next">&rsaquo;</button>
-        <button class="btn btn-ghost btn-sm" id="todayBtn">Today</button>
+        <button type="button" class="iconbtn" id="next" aria-label="Next">&rsaquo;</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="todayBtn">Today</button>
       </div>
     </div>
 
@@ -606,7 +607,7 @@ footer a:hover, .footer-btn:hover{color:var(--primary)}
 <!-- PRIVACY POLICY VIEW -->
 <main id="view-privacy" class="hidden">
   <div class="legal-wrap">
-    <button class="back" onclick="go(user ? 'dashboard' : 'welcome')">&larr; Back</button>
+    <button type="button" class="back" id="backFromPrivacyBtn">&larr; Back</button>
     <div class="legal-card">
       <h1>Privacy Policy</h1>
       <span class="updated">Last updated: November 2026 &middot; Pharm D Progress Tracker</span>
@@ -646,8 +647,8 @@ footer a:hover, .footer-btn:hover{color:var(--primary)}
   <div class="footer-in">
     <div>&copy; <span id="yr"></span> Pharm D Progress Tracker &middot; Created by Wasi Khan</div>
     <div class="footer-links">
-      <button class="footer-btn" onclick="go('welcome')">Home</button>
-      <button class="footer-btn" onclick="go('privacy')">Privacy Policy</button>
+      <button type="button" class="footer-btn" id="footHomeBtn">Home</button>
+      <button type="button" class="footer-btn" id="footPrivacyBtn">Privacy Policy</button>
       <a href="mailto:professor.bunny147@gmail.com">Contact</a>
     </div>
   </div>
@@ -689,7 +690,7 @@ footer a:hover, .footer-btn:hover{color:var(--primary)}
         <textarea id="eNotes" rows="3" maxlength="500" placeholder="Key concepts learned, ward cases, or dispensing notes..."></textarea>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button type="button" class="btn btn-ghost" id="cancelModalBtn">Cancel</button>
         <button type="submit" class="btn btn-primary" id="saveEntryBtn">Save</button>
       </div>
     </form>
@@ -744,7 +745,7 @@ const SUBJECTS = [
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const MON3 = MONTHS.map(m => m.slice(0,3));
 const DAYS3 = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const STORE_KEY = "pdpt_users_v3", CUR_KEY = "pdpt_current_v3";
+const STORE_KEY = "pdpt_users_v4", CUR_KEY = "pdpt_current_v4";
 
 function loadCache(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }catch(e){ return {}; } }
 function saveCache(d){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){} }
@@ -792,9 +793,7 @@ async function autoSave(){
       goal: user.goal || 4,
       updatedAt: Date.now()
     }, { merge: true });
-  } catch (err) {
-    // Silent fallback; cached safely
-  }
+  } catch (err) {}
 }
 
 function listenUser(email){
@@ -815,18 +814,29 @@ function listenUser(email){
   } catch (err) {}
 }
 
-function go(view){
-  ["welcome","register","dashboard","privacy"].forEach(v => $("view-"+v).classList.toggle("hidden", v !== view));
-  window.scrollTo(0,0);
+function showView(view){
+  ["welcome","register","dashboard","privacy"].forEach(v => {
+    const el = $("view-" + v);
+    if(el) el.classList.toggle("hidden", v !== view);
+  });
+  window.scrollTo(0, 0);
   if(view === "register") prefillRegister();
   if(view === "dashboard") renderAll();
   try{ history.replaceState(null, "", "#" + view); }catch(e){}
 }
 
-window.go = function(v){
-  if(v === "register" && user){ go("dashboard"); return; }
-  go(v);
-};
+function goTo(v){
+  if(v === "register" && user){ showView("dashboard"); return; }
+  showView(v);
+}
+
+function scrollToSection(id){
+  showView("welcome");
+  setTimeout(() => {
+    const el = $(id);
+    if(el) el.scrollIntoView({ behavior: "smooth" });
+  }, 40);
+}
 
 function updateTopbar(){
   if(user){
@@ -841,24 +851,24 @@ function updateTopbar(){
   }
 }
 
-window.logout = function(){
+function doLogout(){
   if(unsub){ unsub(); unsub = null; }
   user = null;
   setCur("");
   updateTopbar();
-  go("welcome");
+  showView("welcome");
   toast("Signed out.");
-};
+}
 
 function prefillRegister(){
   const last = getCur();
   if(last && cache[last]){
     const p = cache[last].profile;
-    $("name").value = p.name;
-    $("email").value = p.email;
-    $("uni").value = p.uni;
-    $("roll").value = p.roll;
-    $("year").value = p.year;
+    $("name").value = p.name || "";
+    $("email").value = p.email || "";
+    $("uni").value = p.uni || "";
+    $("roll").value = p.roll || "";
+    $("year").value = p.year || "1st Year (1st Prof)";
   }
 }
 
@@ -891,7 +901,7 @@ $("regForm").addEventListener("submit", async function(e){
   if(db){
     try {
       const fetchPromise = getDoc(doc(db, "users", email));
-      const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 4000));
+      const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 3500));
       const snap = await Promise.race([fetchPromise, timeoutPromise]);
       if(snap && snap.exists()) remoteData = snap.data();
     } catch (err) {}
@@ -926,7 +936,7 @@ $("regForm").addEventListener("submit", async function(e){
   period = "day";
   setTabs();
   updateTopbar();
-  go("dashboard");
+  showView("dashboard");
   toast(existing ? "Welcome back, " + name + "!" : "Tracker ready. Add your first activity!");
 });
 
@@ -1106,14 +1116,16 @@ function renderCats(list){
 function renderEntries(list){
   $("listTitle").textContent = "Activities – " + label();
   if(!list.length){
-    $("entries").innerHTML = '<div class="empty"><div class="big">📋</div><p>No activities logged in this period yet.</p><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="openEntry()">+ Add Activity</button></div>';
+    $("entries").innerHTML = '<div class="empty"><div class="big">📋</div><p>No activities logged in this period yet.</p><button type="button" class="btn btn-primary btn-sm empty-add-btn" style="margin-top:12px">+ Add Activity</button></div>';
+    const eb = $("entries").querySelector(".empty-add-btn");
+    if(eb) eb.onclick = openEntryModal;
     return;
   }
   const sorted = list.slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
   $("entries").innerHTML = sorted.map(x => {
     const cls = "b-" + x.status.replace(/\s+/g, "-");
     return `
-      <div class="entry">
+      <div class="entry" data-id="${esc(x.id)}">
         <span class="edot" style="background:${CATS[x.category]||"#64748b"}"></span>
         <div class="body">
           <div class="t">${esc(x.title)}</div>
@@ -1126,13 +1138,21 @@ function renderEntries(list){
           ${x.notes ? `<div class="n">${esc(x.notes)}</div>` : ""}
         </div>
         <div class="eactions">
-          <button class="btn btn-ghost btn-sm" onclick="editEntry('${x.id}')">Edit</button>
-          <button class="btn btn-danger btn-sm" onclick="delEntry('${x.id}')">Delete</button>
+          <button type="button" class="btn btn-ghost btn-sm act-edit">Edit</button>
+          <button type="button" class="btn btn-danger btn-sm act-del">Delete</button>
         </div>
       </div>
     `;
   }).join("");
 }
+
+$("entries").addEventListener("click", function(e){
+  const card = e.target.closest(".entry");
+  if(!card) return;
+  const id = card.dataset.id;
+  if(e.target.closest(".act-edit")) editEntryModal(id);
+  else if(e.target.closest(".act-del")) deleteEntryById(id);
+});
 
 function renderSubjects(all){
   const map = {};
@@ -1166,7 +1186,7 @@ $("goal").addEventListener("change", function(){
 $("eCat").innerHTML = Object.keys(CATS).map(c => `<option>${c}</option>`).join("");
 $("subjectList").innerHTML = SUBJECTS.map(s => `<option value="${esc(s)}">`).join("");
 
-window.openEntry = function(){
+function openEntryModal(){
   editingId = null;
   $("modalTitle").textContent = "Add Activity";
   $("saveEntryBtn").textContent = "Save";
@@ -1183,9 +1203,9 @@ window.openEntry = function(){
   setInvalid("f-hours", false);
   $("modalWrap").classList.remove("hidden");
   setTimeout(() => $("eTitle").focus(), 50);
-};
+}
 
-window.editEntry = function(id){
+function editEntryModal(id){
   const x = user.entries.find(e => e.id === id);
   if(!x) return;
   editingId = id;
@@ -1200,9 +1220,9 @@ window.editEntry = function(id){
   setInvalid("f-title", false);
   setInvalid("f-hours", false);
   $("modalWrap").classList.remove("hidden");
-};
+}
 
-window.closeModal = function(){ $("modalWrap").classList.add("hidden"); };
+function closeModal(){ $("modalWrap").classList.add("hidden"); }
 $("modalWrap").addEventListener("mousedown", function(e){ if(e.target === this) closeModal(); });
 document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeModal(); });
 
@@ -1244,15 +1264,15 @@ $("entryForm").addEventListener("submit", function(e){
   autoSave();
 });
 
-window.delEntry = function(id){
+function deleteEntryById(id){
   if(!confirm("Delete this activity?")) return;
   user.entries = user.entries.filter(x => x.id !== id);
   renderAll();
   autoSave();
   toast("Activity deleted.");
-};
+}
 
-window.exportCSV = function(){
+function exportCSV(){
   if(!user || !user.entries.length){ toast("No records to export."); return; }
   const rows = [["Date","Category","Subject / Rotation","Hours","Status","Notes"]];
   user.entries.slice().sort((a,b) => a.date.localeCompare(b.date)).forEach(x => {
@@ -1265,9 +1285,9 @@ window.exportCSV = function(){
   a.download = `PharmD-Log-${user.profile.roll.replace(/[^a-z0-9]+/gi,"_")}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
   toast("CSV report downloaded.");
-};
+}
 
-window.exportData = function(){
+function exportJSON(){
   const blob = new Blob([JSON.stringify(user, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -1275,7 +1295,7 @@ window.exportData = function(){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast("Backup downloaded.");
-};
+}
 
 $("importFile").addEventListener("change", function(){
   const f = this.files[0];
@@ -1317,6 +1337,26 @@ $("importFile").addEventListener("change", function(){
   this.value = "";
 });
 
+// Wire all buttons directly
+$("brandBtn").onclick = () => goTo("welcome");
+$("navFeaturesBtn").onclick = () => scrollToSection("features");
+$("navWorkflowBtn").onclick = () => scrollToSection("workflow");
+$("navPrivacyBtn").onclick = () => goTo("privacy");
+$("topCtaBtn").onclick = () => goTo("register");
+$("switchBtn").onclick = doLogout;
+$("heroStartBtn").onclick = () => goTo("register");
+$("heroExploreBtn").onclick = () => scrollToSection("features");
+$("ctaOpenBtn").onclick = () => goTo("register");
+$("backFromRegBtn").onclick = () => goTo("welcome");
+$("regPrivacyBtn").onclick = () => goTo("privacy");
+$("backFromPrivacyBtn").onclick = () => goTo(user ? "dashboard" : "welcome");
+$("footHomeBtn").onclick = () => goTo("welcome");
+$("footPrivacyBtn").onclick = () => goTo("privacy");
+$("exportCsvBtn").onclick = exportCSV;
+$("exportJsonBtn").onclick = exportJSON;
+$("addActivityBtn").onclick = openEntryModal;
+$("cancelModalBtn").onclick = closeModal;
+
 // Boot
 $("yr").textContent = new Date().getFullYear();
 const cur = getCur();
@@ -1326,8 +1366,8 @@ if(cur && cache[cur]){
   listenUser(cur);
 }
 updateTopbar();
-if(location.hash === "#dashboard" && user) go("dashboard");
-else if(location.hash === "#privacy") go("privacy");
+if(location.hash === "#dashboard" && user) showView("dashboard");
+else if(location.hash === "#privacy") showView("privacy");
 </script>
 </body>
 </html>
