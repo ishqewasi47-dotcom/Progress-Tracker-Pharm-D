@@ -708,8 +708,13 @@ const firebaseConfig = {
   projectId: "pharm-d-progress"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+let db = null;
+try {
+  const app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+} catch (err) {
+  console.warn("Firebase init fallback:", err);
+}
 
 const CATS = {
   "Subject Study": "#0d766e",
@@ -779,6 +784,7 @@ async function autoSave(){
   const email = user.profile.email;
   cache[email] = user;
   saveCache(cache);
+  if(!db) return;
   try {
     await setDoc(doc(db, "users", email), {
       profile: user.profile,
@@ -792,18 +798,21 @@ async function autoSave(){
 }
 
 function listenUser(email){
-  if(unsub) unsub();
-  unsub = onSnapshot(doc(db, "users", email), (snap) => {
-    if(snap.exists() && user && user.profile.email === email){
-      const data = snap.data();
-      user.profile = data.profile || user.profile;
-      user.entries = Array.isArray(data.entries) ? data.entries : [];
-      user.goal = typeof data.goal === "number" ? data.goal : 4;
-      cache[email] = user;
-      saveCache(cache);
-      if(!$("view-dashboard").classList.contains("hidden")) renderAll();
-    }
-  }, () => {});
+  if(unsub){ unsub(); unsub = null; }
+  if(!db) return;
+  try {
+    unsub = onSnapshot(doc(db, "users", email), (snap) => {
+      if(snap.exists() && user && user.profile.email === email){
+        const data = snap.data();
+        user.profile = data.profile || user.profile;
+        user.entries = Array.isArray(data.entries) ? data.entries : [];
+        user.goal = typeof data.goal === "number" ? data.goal : 4;
+        cache[email] = user;
+        saveCache(cache);
+        if(!$("view-dashboard").classList.contains("hidden")) renderAll();
+      }
+    }, () => {});
+  } catch (err) {}
 }
 
 function go(view){
@@ -879,10 +888,14 @@ $("regForm").addEventListener("submit", async function(e){
   btn.textContent = "Opening Tracker...";
 
   let remoteData = null;
-  try {
-    const snap = await getDoc(doc(db, "users", email));
-    if(snap.exists()) remoteData = snap.data();
-  } catch (err) {}
+  if(db){
+    try {
+      const fetchPromise = getDoc(doc(db, "users", email));
+      const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 4000));
+      const snap = await Promise.race([fetchPromise, timeoutPromise]);
+      if(snap && snap.exists()) remoteData = snap.data();
+    } catch (err) {}
+  }
 
   const existing = remoteData || cache[email];
 
@@ -903,7 +916,7 @@ $("regForm").addEventListener("submit", async function(e){
   }
 
   setCur(email);
-  await autoSave();
+  autoSave();
   listenUser(email);
 
   btn.disabled = false;
@@ -1137,7 +1150,7 @@ function renderSubjects(all){
   $("subjects").innerHTML = arr.map(s => `<div class="subjrow"><span class="nm">${esc(s.name)}</span><span class="hs">${fmtH(s.h)} h · ${s.n}×</span></div>`).join("");
 }
 
-$("goal").addEventListener("change", async function(){
+$("goal").addEventListener("change", function(){
   const v = parseFloat(this.value);
   if(!(v >= 0.5 && v <= 16)){
     this.value = user.goal;
@@ -1146,7 +1159,7 @@ $("goal").addEventListener("change", async function(){
   }
   user.goal = v;
   renderAll();
-  await autoSave();
+  autoSave();
   toast("Daily goal updated.");
 });
 
@@ -1193,7 +1206,7 @@ window.closeModal = function(){ $("modalWrap").classList.add("hidden"); };
 $("modalWrap").addEventListener("mousedown", function(e){ if(e.target === this) closeModal(); });
 document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeModal(); });
 
-$("entryForm").addEventListener("submit", async function(e){
+$("entryForm").addEventListener("submit", function(e){
   e.preventDefault();
   const date = $("eDate").value;
   const title = $("eTitle").value.trim();
@@ -1228,14 +1241,14 @@ $("entryForm").addEventListener("submit", async function(e){
   closeModal();
   anchor = parse(date);
   renderAll();
-  await autoSave();
+  autoSave();
 });
 
-window.delEntry = async function(id){
+window.delEntry = function(id){
   if(!confirm("Delete this activity?")) return;
   user.entries = user.entries.filter(x => x.id !== id);
   renderAll();
-  await autoSave();
+  autoSave();
   toast("Activity deleted.");
 };
 
@@ -1245,8 +1258,7 @@ window.exportCSV = function(){
   user.entries.slice().sort((a,b) => a.date.localeCompare(b.date)).forEach(x => {
     rows.push([x.date, x.category, x.title, x.hours, x.status, x.notes || ""]);
   });
-  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("
-");
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -1269,7 +1281,7 @@ $("importFile").addEventListener("change", function(){
   const f = this.files[0];
   if(!f) return;
   const rd = new FileReader();
-  rd.onload = async function(){
+  rd.onload = function(){
     try {
       const d = JSON.parse(rd.result);
       if(!d.profile || !Array.isArray(d.entries)) throw 0;
@@ -1295,7 +1307,7 @@ $("importFile").addEventListener("change", function(){
         }
       });
       renderAll();
-      await autoSave();
+      autoSave();
       toast(added + " activities restored.");
     } catch(err){
       toast("Invalid backup file.");
@@ -1319,3 +1331,4 @@ else if(location.hash === "#privacy") go("privacy");
 </script>
 </body>
 </html>
+Analyzing
