@@ -3,250 +3,484 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pharm D Clinical & Academic Progress Tracker</title>
-<meta name="description" content="Clinical & academic progress tracker for Pharm D students in Pakistan. Track subjects, ward rotations, hospital internship, and clinical training.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230d6e66'/%3E%3Ctext x='50' y='66' font-size='50' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ERx%3C/text%3E%3C/svg%3E">
+<title>Pharm D Progress Tracker — Clinical & Academic Logbook</title>
+<meta name="description" content="Track your Pharm D subjects, clinical rotations, hospital internship, and study goals daily, weekly, monthly, and yearly.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230d766e'/%3E%3Ctext x='50' y='66' font-size='48' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ERx%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f1f5f8; --card:#ffffff; --ink:#0b192c; --muted:#526477; --line:#dce5ed;
-  --primary:#0d6e66; --primary-d:#084e48; --primary-l:#e0f4f1; --accent:#0284c7;
-  --warn:#d97706; --ok:#059669; --bad:#dc2626;
-  --shadow:0 8px 28px rgba(11,25,44,.06); --radius:16px;
+  --bg:#f8fafc; --surface:#ffffff; --ink:#0f172a; --muted:#475569; --subtle:#64748b;
+  --line:#e2e8f0; --primary:#0d766e; --primary-hover:#095c56; --primary-soft:#f0fdfa;
+  --primary-border:#99f6e4; --accent:#0284c7; --ok:#059669; --warn:#d97706; --bad:#dc2626;
+  --shadow-sm:0 1px 3px rgba(15,23,42,.04), 0 1px 2px rgba(15,23,42,.02);
+  --shadow-md:0 10px 30px -5px rgba(15,23,42,.06), 0 4px 12px -2px rgba(15,23,42,.03);
+  --shadow-lg:0 20px 45px -10px rgba(13,118,110,.14);
+  --radius:16px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
-  font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  background:var(--bg);
-  background-image:radial-gradient(#cbd5e1 0.65px, transparent 0.65px);
-  background-size:22px 22px;
-  color:var(--ink);line-height:1.55;min-height:100vh
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh;
+  -webkit-font-smoothing:antialiased;
 }
 button,input,select,textarea{font:inherit;color:inherit}
 .hidden{display:none!important}
 
-/* Topbar */
-.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.topbar-in{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.05rem;cursor:pointer;border:0;background:none;color:var(--ink)}
-.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--primary),#0ea5e9);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1rem;box-shadow:0 4px 12px rgba(13,110,102,.25)}
-.brand-sub{display:block;font-size:.68rem;font-weight:600;color:var(--primary);letter-spacing:.6px;text-transform:uppercase;margin-top:-2px}
-.top-actions{display:flex;gap:10px;align-items:center}
-
-/* Cloud Sync Status Pill */
-.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:.75rem;font-weight:700;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
-.sync-pill.syncing{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}
-.sync-pill.offline{background:#fef2f2;color:#991b1b;border-color:#fecaca}
-.sync-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
-.sync-pill.syncing .sync-dot{animation:pulse 1s infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+/* Navigation Bar */
+.navbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.88);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.navbar-in{
+  max-width:1180px;margin:0 auto;padding:14px 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.brand{
+  display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.08rem;
+  cursor:pointer;border:0;background:none;color:var(--ink);letter-spacing:-.02em;
+}
+.logo{
+  width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(135deg,#0d766e,#14b8a6);color:#fff;
+  display:grid;place-items:center;font-weight:800;font-size:.98rem;
+  box-shadow:0 4px 12px rgba(13,118,110,.25);
+}
+.nav-links{display:flex;align-items:center;gap:22px}
+.nav-link{
+  background:none;border:0;color:var(--muted);font-weight:600;font-size:.9rem;
+  cursor:pointer;transition:.15s;text-decoration:none;
+}
+.nav-link:hover{color:var(--primary)}
+.nav-actions{display:flex;align-items:center;gap:10px}
 
 /* Buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:12px;border:1px solid transparent;font-weight:600;cursor:pointer;transition:.18s;font-size:.93rem}
-.btn-primary{background:linear-gradient(135deg,var(--primary),#0f8278);color:#fff;box-shadow:0 6px 18px rgba(13,110,102,.26)}
-.btn-primary:hover{background:var(--primary-d);transform:translateY(-1px)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 22px;border-radius:12px;border:1px solid transparent;
+  font-weight:600;cursor:pointer;transition:all .18s ease;font-size:.93rem;
+}
+.btn-primary{
+  background:var(--primary);color:#fff;
+  box-shadow:0 4px 14px rgba(13,118,110,.25);
+}
+.btn-primary:hover{background:var(--primary-hover);transform:translateY(-1px);box-shadow:0 6px 20px rgba(13,118,110,.32)}
 .btn-primary:disabled{opacity:.65;cursor:not-allowed;transform:none}
-.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}
-.btn-ghost:hover{border-color:var(--primary);color:var(--primary);background:#f8fafc}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink);box-shadow:var(--shadow-sm)}
+.btn-ghost:hover{border-color:#cbd5e1;background:#f8fafc;color:var(--primary)}
 .btn-danger{background:#fff;border-color:#fecaca;color:var(--bad)}
 .btn-danger:hover{background:#fef2f2}
-.btn-lg{padding:15px 30px;font-size:1.03rem;border-radius:14px}
-.btn-sm{padding:7px 13px;font-size:.83rem;border-radius:9px}
+.btn-lg{padding:15px 30px;font-size:1.02rem;border-radius:14px}
+.btn-sm{padding:8px 14px;font-size:.84rem;border-radius:10px}
 
-/* Hero Section */
-.hero{background:linear-gradient(180deg,rgba(224,244,241,.65) 0%,rgba(241,245,248,0) 100%);border-bottom:1px solid var(--line)}
-.hero-in{max-width:1200px;margin:0 auto;padding:64px 20px 56px;display:grid;grid-template-columns:1.12fr .88fr;gap:42px;align-items:center}
-.pill{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #bce3dd;color:var(--primary-d);font-weight:700;font-size:.78rem;padding:6px 14px;border-radius:999px;letter-spacing:.4px;box-shadow:0 2px 8px rgba(13,110,102,.08)}
-.hero h1{font-size:clamp(2rem,4.4vw,3.2rem);line-height:1.13;margin:18px 0 16px;letter-spacing:-.025em;font-weight:800}
-.hero h1 span{color:var(--primary)}
-.hero p.lead{font-size:1.06rem;color:var(--muted);max-width:570px;margin-bottom:28px}
-.hero-badges{display:flex;gap:18px;flex-wrap:wrap;margin-top:24px;font-size:.83rem;color:var(--muted);font-weight:600}
-.hero-badges span{display:inline-flex;align-items:center;gap:6px}
+/* SaaS Hero Section */
+.hero{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(900px 420px at 85% -5%, rgba(20,184,166,.14) 0%, transparent 65%),
+    radial-gradient(700px 380px at 5% 10%, rgba(2,132,199,.09) 0%, transparent 60%),
+    #ffffff;
+  border-bottom:1px solid var(--line);
+}
+.hero-in{
+  max-width:1180px;margin:0 auto;padding:72px 24px 68px;
+  display:grid;grid-template-columns:1.12fr .88fr;gap:48px;align-items:center;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--primary-soft);border:1px solid var(--primary-border);
+  color:var(--primary);font-weight:700;font-size:.78rem;
+  padding:6px 14px;border-radius:999px;letter-spacing:.3px;
+}
+.eyebrow-dot{width:7px;height:7px;border-radius:50%;background:var(--primary)}
+.hero h1{
+  font-size:clamp(2.15rem,4.5vw,3.35rem);line-height:1.12;
+  margin:20px 0 18px;letter-spacing:-.03em;font-weight:800;color:var(--ink);
+}
+.hero h1 span{
+  background:linear-gradient(135deg,#0d766e,#0284c7);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero p.lead{font-size:1.08rem;color:var(--muted);max-width:560px;margin-bottom:30px;line-height:1.65}
+.hero-cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero-trust{
+  display:flex;gap:20px;flex-wrap:wrap;margin-top:28px;padding-top:22px;
+  border-top:1px solid var(--line);font-size:.84rem;color:var(--subtle);font-weight:500;
+}
+.hero-trust span{display:inline-flex;align-items:center;gap:6px}
+.hero-trust svg{color:var(--primary);flex-shrink:0}
 
-/* Clinical Preview Card */
-.hero-card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:26px;border:1px solid var(--line);position:relative;overflow:hidden}
-.hero-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--primary),var(--accent))}
-.hc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.hc-title{font-weight:700;font-size:.92rem;color:var(--ink);display:flex;align-items:center;gap:8px}
-.hc-tag{font-size:.72rem;font-weight:700;background:var(--primary-l);color:var(--primary-d);padding:3px 9px;border-radius:6px}
-.mini-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:.88rem;font-weight:600}
-.mini-bar{height:9px;background:#e8eef4;border-radius:99px;overflow:hidden;margin-bottom:16px}
-.mini-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--primary),#14b8a6)}
+/* Mockup Preview Window */
+.mockup{
+  background:#fff;border-radius:22px;box-shadow:var(--shadow-lg);
+  border:1px solid var(--line);overflow:hidden;
+}
+.mockup-bar{
+  background:#f8fafc;padding:12px 18px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.dots{display:flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#cbd5e1;display:block}
+.dots i:first-child{background:#fca5a5}.dots i:nth-child(2){background:#fcd34d}.dots i:nth-child(3){background:#86efac}
+.mockup-tag{font-size:.73rem;font-weight:700;color:var(--primary);background:var(--primary-soft);padding:3px 10px;border-radius:999px}
+.mockup-body{padding:24px}
+.m-kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.m-kpi{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.m-kpi small{display:block;font-size:.72rem;color:var(--subtle);font-weight:600;text-transform:uppercase}
+.m-kpi strong{font-size:1.3rem;font-weight:800;color:var(--ink)}
+.mini-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:.86rem;font-weight:600}
+.mini-bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:15px}
+.mini-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0d766e,#14b8a6)}
 
 /* Sections */
-.section{max-width:1200px;margin:0 auto;padding:54px 20px}
-.section h2{font-size:1.75rem;letter-spacing:-.015em;margin-bottom:8px;font-weight:800}
-.section .sub{color:var(--muted);margin-bottom:28px;max-width:680px}
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.feature{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;transition:.2s;box-shadow:0 2px 10px rgba(11,25,44,.03)}
-.feature:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#bce3dd}
-.ficon{width:46px;height:46px;border-radius:13px;background:var(--primary-l);color:var(--primary);display:grid;place-items:center;font-size:1.35rem;margin-bottom:14px}
-.feature h3{font-size:1.05rem;margin-bottom:6px;font-weight:700}
-.feature p{color:var(--muted);font-size:.92rem}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
-.step b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--primary);color:#fff;margin-bottom:12px;font-size:.9rem}
-.owner{background:linear-gradient(135deg,#094c46,#0d6e66 55%,#0369a1);color:#fff;border-radius:22px;padding:34px;display:flex;gap:26px;align-items:center;flex-wrap:wrap;justify-content:space-between;box-shadow:var(--shadow)}
-.owner h3{font-size:1.35rem;margin-bottom:4px}.owner p{opacity:.92}.owner a{color:#fff;font-weight:700;text-decoration:underline;word-break:break-all}
-.avatar{width:68px;height:68px;border-radius:18px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;font-size:1.6rem;font-weight:800;flex-shrink:0}
-.cta{text-align:center;padding:10px 20px 64px}
-footer{border-top:1px solid var(--line);background:#fff;text-align:center;padding:22px 20px;color:var(--muted);font-size:.88rem}footer a{color:var(--primary);font-weight:600;text-decoration:none}
+.section{max-width:1180px;margin:0 auto;padding:72px 24px}
+.section-head{text-align:center;max-width:660px;margin:0 auto 44px}
+.section-head .kicker{font-size:.78rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;display:block}
+.section-head h2{font-size:clamp(1.65rem,3vw,2.2rem);letter-spacing:-.02em;font-weight:800;margin-bottom:10px}
+.section-head p{color:var(--muted);font-size:1rem}
 
-/* Registration */
-.reg-wrap{max-width:560px;margin:0 auto;padding:44px 20px 70px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:32px;position:relative;overflow:hidden}
-.panel::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--primary),var(--accent))}
-.panel h2{font-size:1.55rem;margin-bottom:4px;font-weight:800}.panel .sub{color:var(--muted);margin-bottom:22px;font-size:.94rem}
-.field{margin-bottom:16px}.field label{display:block;font-weight:600;font-size:.86rem;margin-bottom:6px;color:var(--ink)}
-.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;background:#fff;outline:none;transition:.15s}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(13,110,102,.14)}
-.field small{color:var(--muted);font-size:.78rem}.err{color:var(--bad);font-size:.8rem;margin-top:4px;display:none}.field.invalid input{border-color:var(--bad)}.field.invalid .err{display:block}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.back{background:none;border:0;color:var(--muted);cursor:pointer;margin-bottom:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}.back:hover{color:var(--primary)}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.feature{
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:28px;transition:.2s;box-shadow:var(--shadow-sm);
+}
+.feature:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:#cbd5e1}
+.ficon{
+  width:46px;height:46px;border-radius:12px;background:var(--primary-soft);
+  color:var(--primary);display:grid;place-items:center;font-size:1.35rem;margin-bottom:16px;
+  border:1px solid var(--primary-border);
+}
+.feature h3{font-size:1.08rem;margin-bottom:8px;font-weight:700}
+.feature p{color:var(--muted);font-size:.93rem;line-height:1.6}
+
+/* Workflow Steps */
+.steps-band{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:24px}
+.step b{
+  display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;
+  background:var(--primary);color:#fff;margin-bottom:14px;font-size:.88rem;font-weight:700;
+}
+.step h3{font-size:1rem;margin-bottom:6px;font-weight:700}
+.step p{color:var(--muted);font-size:.89rem}
+
+/* Creator Card */
+.owner{
+  background:linear-gradient(135deg,#0f172a 0%,#0d766e 100%);
+  color:#fff;border-radius:22px;padding:38px;
+  display:flex;gap:26px;align-items:center;flex-wrap:wrap;justify-content:space-between;
+  box-shadow:var(--shadow-md);
+}
+.owner h3{font-size:1.4rem;margin-bottom:4px;font-weight:800}.owner p{opacity:.88;font-size:.95rem}
+.owner a{color:#fff;font-weight:600;text-decoration:underline;word-break:break-all}
+.avatar{
+  width:66px;height:66px;border-radius:18px;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;
+  font-size:1.6rem;font-weight:800;flex-shrink:0;
+}
+
+/* Bottom CTA & Footer */
+.cta-box{
+  text-align:center;padding:56px 24px;background:#fff;border:1px solid var(--line);
+  border-radius:24px;max-width:1132px;margin:0 auto 72px;box-shadow:var(--shadow-sm);
+}
+.cta-box h2{font-size:1.85rem;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+.cta-box p{color:var(--muted);max-width:520px;margin:0 auto 24px}
+
+footer{border-top:1px solid var(--line);background:#fff;padding:32px 24px;color:var(--subtle);font-size:.88rem}
+.footer-in{
+  max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;
+  align-items:center;flex-wrap:wrap;gap:16px;
+}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap}
+footer a, .footer-btn{color:var(--muted);font-weight:600;text-decoration:none;background:none;border:0;cursor:pointer;font-size:.88rem}
+footer a:hover, .footer-btn:hover{color:var(--primary)}
+
+/* Registration / Profile Form */
+.reg-wrap{max-width:540px;margin:0 auto;padding:48px 20px 80px}
+.panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  box-shadow:var(--shadow-md);padding:34px;
+}
+.panel h2{font-size:1.55rem;margin-bottom:6px;font-weight:800;letter-spacing:-.02em}
+.panel .sub{color:var(--muted);margin-bottom:24px;font-size:.94rem}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:600;font-size:.86rem;margin-bottom:6px;color:var(--ink)}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;
+  background:#fff;outline:none;transition:.15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--primary);box-shadow:0 0 0 3px rgba(13,118,102,.12);
+}
+.field small{color:var(--subtle);font-size:.78rem;display:block;margin-top:4px}
+.err{color:var(--bad);font-size:.8rem;margin-top:4px;display:none}
+.field.invalid input{border-color:var(--bad)}.field.invalid .err{display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.back{
+  background:none;border:0;color:var(--muted);cursor:pointer;margin-bottom:16px;
+  font-weight:600;display:inline-flex;align-items:center;gap:6px;font-size:.9rem;
+}
+.back:hover{color:var(--primary)}
 
 /* Dashboard */
-.dash{max-width:1200px;margin:0 auto;padding:26px 20px 70px}
-.dash-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-bottom:22px;background:var(--card);padding:22px 24px;border-radius:var(--radius);border:1px solid var(--line);box-shadow:0 2px 12px rgba(11,25,44,.03)}
-.dash-head h2{font-size:1.55rem;font-weight:800}.dash-head .meta{color:var(--muted);font-size:.88rem;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.id-chip{background:#f1f5f9;border:1px solid var(--line);padding:2px 9px;border-radius:6px;font-weight:600;color:var(--ink);font-size:.8rem}
-.tabs{display:inline-flex;background:#e2e8f0;padding:4px;border-radius:13px;gap:2px;flex-wrap:wrap}.tab{padding:9px 20px;border:0;background:transparent;border-radius:10px;cursor:pointer;font-weight:600;color:var(--muted);transition:.15s}.tab.active{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(11,25,44,.08)}
-.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.navp{display:flex;align-items:center;gap:8px}.navp .label{min-width:205px;text-align:center;font-weight:700}.iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:1.1rem}.iconbtn:hover{border-color:var(--primary);color:var(--primary)}
+.dash{max-width:1180px;margin:0 auto;padding:28px 24px 80px}
+.dash-head{
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;
+  margin-bottom:22px;background:#fff;padding:22px 26px;border-radius:18px;
+  border:1px solid var(--line);box-shadow:var(--shadow-sm);
+}
+.dash-head h2{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+.dash-head .meta{color:var(--muted);font-size:.86rem;margin-top:5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:#f1f5f9;border:1px solid var(--line);padding:3px 10px;border-radius:999px;font-weight:600;color:var(--ink);font-size:.78rem}
+
+.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.tabs{display:inline-flex;background:#e2e8f0;padding:4px;border-radius:12px;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 18px;border:0;background:transparent;border-radius:9px;cursor:pointer;font-weight:600;color:var(--muted);transition:.15s;font-size:.9rem}
+.tab.active{background:#fff;color:var(--primary);box-shadow:var(--shadow-sm)}
+.navp{display:flex;align-items:center;gap:8px}
+.navp .label{min-width:205px;text-align:center;font-weight:700;font-size:.95rem}
+.iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:1.1rem;transition:.15s}
+.iconbtn:hover{border-color:var(--primary);color:var(--primary)}
+
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden}
-.stat::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--primary);opacity:.25}
-.stat .k{color:var(--muted);font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}.stat .v{font-size:1.75rem;font-weight:800;margin-top:4px;color:var(--ink)}.stat .s{color:var(--muted);font-size:.8rem;margin-top:2px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow-sm)}
+.stat .k{color:var(--subtle);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.stat .v{font-size:1.75rem;font-weight:800;margin-top:4px;color:var(--ink);letter-spacing:-.02em}
+.stat .s{color:var(--muted);font-size:.8rem;margin-top:2px}
+
 .cols{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 2px 10px rgba(11,25,44,.02)}
-.card h3{font-size:1.05rem;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
-.chart{display:flex;align-items:flex-end;gap:6px;height:210px;padding-top:10px;border-bottom:1px solid var(--line)}.chart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0;position:relative}.chart .bar{width:100%;max-width:44px;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#14b8a6,var(--primary));min-height:2px;transition:height .4s}.chart .bar.zero{background:#e2e8f0}.chart .bar.today{background:linear-gradient(180deg,#38bdf8,var(--accent))}.chart .val{font-size:.68rem;color:var(--muted);margin-bottom:3px;font-weight:700;white-space:nowrap}.xlabels{display:flex;gap:6px;margin-top:6px}.xlabels span{flex:1;text-align:center;font-size:.68rem;color:var(--muted);overflow:hidden;white-space:nowrap}.goalline{font-size:.8rem;color:var(--muted);margin-top:10px}
-.ringbox{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.ring{position:relative;width:150px;height:150px}.ring svg{transform:rotate(-90deg)}.ring .center{position:absolute;inset:0;display:grid;place-items:center;font-size:1.7rem;font-weight:800}.catrow{margin-bottom:12px}.catrow .top{display:flex;justify-content:space-between;font-size:.86rem;font-weight:600;margin-bottom:4px}.catbar{height:9px;background:#e8eef4;border-radius:99px;overflow:hidden}.catbar i{display:block;height:100%;border-radius:99px}
-.entries{display:flex;flex-direction:column;gap:10px}.entry{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:13px;padding:15px;background:#fbfdfe;transition:.15s}.entry:hover{border-color:#cbd5e1;background:#fff}.edot{width:11px;height:11px;border-radius:50%;margin-top:6px;flex-shrink:0}.entry .body{flex:1;min-width:0}.entry .t{font-weight:700;word-break:break-word;font-size:.98rem}.entry .m{color:var(--muted);font-size:.82rem;display:flex;gap:10px;flex-wrap:wrap;margin-top:3px;align-items:center}.entry .n{font-size:.85rem;margin-top:8px;color:#334155;word-break:break-word;background:#f1f5f9;padding:8px 11px;border-radius:8px;border-left:3px solid var(--primary)}.badge{font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}.b-Completed{background:#dcfce7;color:#166534}.b-In-Progress{background:#fef3c7;color:#92400e}.b-Planned{background:#e0f2fe;color:#075985}.eactions{display:flex;gap:6px;flex-shrink:0}.empty{text-align:center;padding:32px 10px;color:var(--muted)}.empty .big{font-size:2.2rem;margin-bottom:6px}.subjrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:.89rem;align-items:center}.subjrow:last-child{border:0}.subjrow .nm{font-weight:600;word-break:break-word}.subjrow .hs{color:var(--muted);white-space:nowrap;font-weight:600;font-size:.82rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow-sm)}
+.card h3{font-size:1.05rem;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+
+.chart{display:flex;align-items:flex-end;gap:6px;height:210px;padding-top:10px;border-bottom:1px solid var(--line)}
+.chart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.chart .bar{width:100%;max-width:42px;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#14b8a6,#0d766e);min-height:2px;transition:height .4s}
+.chart .bar.zero{background:#e2e8f0}
+.chart .bar.today{background:linear-gradient(180deg,#38bdf8,#0284c7)}
+.chart .val{font-size:.68rem;color:var(--subtle);margin-bottom:3px;font-weight:700;white-space:nowrap}
+.xlabels{display:flex;gap:6px;margin-top:6px}
+.xlabels span{flex:1;text-align:center;font-size:.68rem;color:var(--subtle);overflow:hidden;white-space:nowrap}
+.goalline{font-size:.8rem;color:var(--subtle);margin-top:10px}
+
+.ringbox{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{transform:rotate(-90deg)}
+.ring .center{position:absolute;inset:0;display:grid;place-items:center;font-size:1.7rem;font-weight:800}
+
+.catrow{margin-bottom:13px}
+.catrow .top{display:flex;justify-content:space-between;font-size:.86rem;font-weight:600;margin-bottom:5px}
+.catbar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.catbar i{display:block;height:100%;border-radius:99px}
+
+.entries{display:flex;flex-direction:column;gap:10px}
+.entry{
+  display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);
+  border-radius:14px;padding:15px;background:#fcfdfe;transition:.15s;
+}
+.entry:hover{border-color:#cbd5e1;background:#fff}
+.edot{width:11px;height:11px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.entry .body{flex:1;min-width:0}
+.entry .t{font-weight:700;word-break:break-word;font-size:.97rem}
+.entry .m{color:var(--muted);font-size:.82rem;display:flex;gap:10px;flex-wrap:wrap;margin-top:3px;align-items:center}
+.entry .n{font-size:.85rem;margin-top:8px;color:#334155;word-break:break-word;background:#f8fafc;padding:8px 12px;border-radius:8px;border-left:3px solid var(--primary)}
+.badge{font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.b-Completed{background:#dcfce7;color:#166534}
+.b-In-Progress{background:#fef3c7;color:#92400e}
+.b-Planned{background:#e0f2fe;color:#075985}
+.eactions{display:flex;gap:6px;flex-shrink:0}
+.empty{text-align:center;padding:32px 10px;color:var(--muted)}
+.empty .big{font-size:2.2rem;margin-bottom:6px}
+.subjrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:.89rem;align-items:center}
+.subjrow:last-child{border:0}
+.subjrow .nm{font-weight:600;word-break:break-word}
+.subjrow .hs{color:var(--subtle);white-space:nowrap;font-weight:600;font-size:.82rem}
+
+/* Privacy Policy View */
+.legal-wrap{max-width:820px;margin:0 auto;padding:48px 24px 80px}
+.legal-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:40px;box-shadow:var(--shadow-sm)}
+.legal-card h1{font-size:2rem;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.legal-card .updated{color:var(--subtle);font-size:.86rem;margin-bottom:28px;display:block}
+.legal-card h3{font-size:1.12rem;font-weight:700;margin:24px 0 8px;color:var(--ink)}
+.legal-card p, .legal-card li{color:var(--muted);font-size:.95rem;line-height:1.7}
+.legal-card ul{padding-left:20px;margin-top:8px;display:flex;flex-direction:column;gap:6px}
 
 /* Modal & Toast */
-.overlay{position:fixed;inset:0;background:rgba(11,25,44,.58);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;z-index:100;overflow-y:auto}.modal{background:#fff;border-radius:20px;width:100%;max-width:520px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.28);max-height:94vh;overflow-y:auto}.modal h3{font-size:1.25rem;margin-bottom:16px;font-weight:800}.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(30px);background:#0b192c;color:#fff;padding:12px 22px;border-radius:12px;font-weight:600;opacity:0;transition:.3s;z-index:200;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;z-index:100;overflow-y:auto}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:520px;padding:28px;box-shadow:0 25px 70px rgba(0,0,0,.25);max-height:94vh;overflow-y:auto}
+.modal h3{font-size:1.25rem;margin-bottom:16px;font-weight:800}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(30px);background:#0f172a;color:#fff;padding:12px 22px;border-radius:12px;font-weight:600;opacity:0;transition:.3s;z-index:200;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-@media(max-width:900px){.hero-in{grid-template-columns:1fr;padding-top:44px}.grid-3{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
-@media(max-width:520px){.row2{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.navp .label{min-width:140px;font-size:.9rem}.entry{flex-wrap:wrap}.eactions{width:100%}.tab{padding:8px 13px}}
+@media(max-width:900px){
+  .hero-in{grid-template-columns:1fr;padding-top:48px}
+  .grid-3{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .cols{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+@media(max-width:520px){
+  .row2{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .navp .label{min-width:140px;font-size:.9rem}
+  .entry{flex-wrap:wrap}.eactions{width:100%}
+  .tab{padding:8px 13px}
+  .legal-card{padding:26px 20px}
+}
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="topbar-in">
+<!-- TOP NAVBAR -->
+<header class="navbar">
+  <div class="navbar-in">
     <button class="brand" onclick="go('welcome')" aria-label="Home">
       <span class="logo">Rx</span>
-      <span style="text-align:left">
-        Pharm D Progress Tracker
-        <span class="brand-sub">Clinical &amp; Academic Logbook</span>
-      </span>
+      <span>Pharm D Progress Tracker</span>
     </button>
-    <div class="top-actions">
-      <span id="syncStatus" class="sync-pill hidden"><span class="sync-dot"></span><span id="syncText">Cloud Synced</span></span>
-      <span id="whoami" class="hidden" style="font-size:.85rem;color:var(--ink);font-weight:700"></span>
+
+    <nav class="nav-links" id="publicNav">
+      <a href="#features" class="nav-link" onclick="go('welcome')">Features</a>
+      <a href="#workflow" class="nav-link" onclick="go('welcome')">How it Works</a>
+      <button class="nav-link" onclick="go('privacy')">Privacy Policy</button>
+    </nav>
+
+    <div class="nav-actions">
+      <span id="whoami" class="hidden" style="font-size:.86rem;color:var(--ink);font-weight:700"></span>
+      <button id="topCtaBtn" class="btn btn-primary btn-sm" onclick="go('register')">Open Tracker</button>
       <button id="switchBtn" class="btn btn-ghost btn-sm hidden" onclick="logout()">Switch User</button>
     </div>
   </div>
-</div>
+</header>
 
-<!-- WELCOME VIEW -->
+<!-- WELCOME / LANDING VIEW -->
 <main id="view-welcome">
   <section class="hero">
     <div class="hero-in">
       <div>
-        <span class="pill">🩺 FOR PHARM D STUDENTS IN PAKISTAN</span>
-        <h1>Document your clinical &amp; <span>Pharm D journey.</span></h1>
-        <p class="lead">A professional cloud-synced logbook to record your pharmacology subjects, hospital ward rotations, dispensing hours, and clinical training—from 1st Professional to House Job.</p>
-        <div style="display:flex;gap:12px;flex-wrap:wrap">
-          <button class="btn btn-primary btn-lg" onclick="go('register')">Open Clinical Tracker &rarr;</button>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> FOR PHARM D STUDENTS IN PAKISTAN</span>
+        <h1>Master your Pharm D journey, <span>one day at a time.</span></h1>
+        <p class="lead">A dedicated academic and clinical progress tracker built for pharmacy students. Log your subjects, hospital ward rotations, dispensing hours, and research milestones—automatically synced across your sessions.</p>
+        <div class="hero-cta-row">
+          <button class="btn btn-primary btn-lg" onclick="go('register')">Start Tracking Free &rarr;</button>
+          <a href="#features" class="btn btn-ghost btn-lg" style="text-decoration:none">Explore Features</a>
         </div>
-        <div class="hero-badges">
-          <span>☁️ Real-Time Firebase Cloud Sync</span>
-          <span>🏥 Ward &amp; Internship Logs</span>
-          <span>📊 Daily to Yearly Analytics</span>
+        <div class="hero-trust">
+          <span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Automatic Saving
+          </span>
+          <span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Clinical &amp; Ward Logs
+          </span>
+          <span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Daily to Yearly Analytics
+          </span>
         </div>
       </div>
 
-      <div class="hero-card" aria-hidden="true">
-        <div class="hc-head">
-          <div class="hc-title">🩺 Clinical Competency Telemetry</div>
-          <span class="hc-tag">ACTIVE ROTATION</span>
+      <!-- Product Preview Window -->
+      <div class="mockup" aria-hidden="true">
+        <div class="mockup-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span class="mockup-tag">Pharm D Clinical Logbook</span>
         </div>
-        <div class="mini-row"><span>Pharmacology &amp; Therapeutics</span><span>82%</span></div>
-        <div class="mini-bar"><i style="width:82%"></i></div>
-        <div class="mini-row"><span>Hospital Pharmacy Internship</span><span>64%</span></div>
-        <div class="mini-bar"><i style="width:64%;background:linear-gradient(90deg,#0284c7,#38bdf8)"></i></div>
-        <div class="mini-row"><span>Clinical Ward Rounds</span><span>47%</span></div>
-        <div class="mini-bar"><i style="width:47%;background:linear-gradient(90deg,#d97706,#fbbf24)"></i></div>
-        <div class="mini-row"><span>Pharmaceutics &amp; Research</span><span>30%</span></div>
-        <div class="mini-bar" style="margin-bottom:0"><i style="width:30%;background:linear-gradient(90deg,#7c3aed,#a78bfa)"></i></div>
+        <div class="mockup-body">
+          <div class="m-kpis">
+            <div class="m-kpi"><small>Weekly Hours</small><strong>28.5 hrs</strong></div>
+            <div class="m-kpi"><small>Daily Goal</small><strong>92% Met</strong></div>
+          </div>
+          <div class="mini-row"><span>Pharmacology &amp; Therapeutics</span><span>84%</span></div>
+          <div class="mini-bar"><i style="width:84%"></i></div>
+          <div class="mini-row"><span>Hospital Pharmacy Internship</span><span>68%</span></div>
+          <div class="mini-bar"><i style="width:68%;background:linear-gradient(90deg,#0284c7,#38bdf8)"></i></div>
+          <div class="mini-row"><span>Clinical Ward Rotations</span><span>52%</span></div>
+          <div class="mini-bar"><i style="width:52%;background:linear-gradient(90deg,#d97706,#fbbf24)"></i></div>
+          <div class="mini-row"><span>Pharmaceutics &amp; Lab Work</span><span>36%</span></div>
+          <div class="mini-bar" style="margin-bottom:0"><i style="width:36%;background:linear-gradient(90deg,#7c3aed,#a78bfa)"></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-head">
+      <span class="kicker">Built for Pharmacy Education</span>
+      <h2>Everything you need from 1st Prof to House Job</h2>
+      <p>Tailored specifically for the Doctor of Pharmacy curriculum, hospital rotations, and clinical training requirements.</p>
+    </div>
+    <div class="grid-3">
+      <div class="feature">
+        <div class="ficon">💊</div>
+        <h3>Pharm D Subject Tracking</h3>
+        <p>Log study hours across Pharmacology, Pharmaceutics, Clinical Pharmacy, Medicinal Chemistry, and Biopharmaceutics with instant subject breakdowns.</p>
+      </div>
+      <div class="feature">
+        <div class="ficon">🏥</div>
+        <h3>Hospital &amp; Clinical Rotations</h3>
+        <p>Document ward rounds, SOAP notes, prescription auditing, community pharmacy dispensing, and industrial training hours in a structured logbook.</p>
+      </div>
+      <div class="feature">
+        <div class="ficon">📈</div>
+        <h3>Daily to Yearly Reports</h3>
+        <p>Visualize your consistency with daily, weekly, monthly, and yearly bar charts, completion rings, and downloadable CSV reports for supervisors.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps-band" id="workflow">
+    <div class="section">
+      <div class="section-head">
+        <span class="kicker">Simple Workflow</span>
+        <h2>Start tracking in under a minute</h2>
+        <p>No complicated setup. Enter your student profile once and your progress saves automatically.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><b>1</b><h3>Open Tracker</h3><p>Click Start Tracking to access your personal student portal.</p></div>
+        <div class="step"><b>2</b><h3>Enter Student Info</h3><p>Add your name, email, university, and roll number to load your profile.</p></div>
+        <div class="step"><b>3</b><h3>Log Activities</h3><p>Record subjects, clinical ward rotations, study hours, and key notes.</p></div>
+        <div class="step"><b>4</b><h3>Measure Growth</h3><p>Track daily targets and review weekly, monthly, and yearly analytics.</p></div>
       </div>
     </div>
   </section>
 
   <section class="section">
-    <h2>Built for Pharmacy &amp; Clinical Practice</h2>
-    <p class="sub">Aligned with the Pharm D curriculum across Pakistani universities. Keep an organized digital portfolio of your academic hours and clinical exposure.</p>
-    <div class="grid-3">
-      <div class="feature">
-        <div class="ficon">💊</div>
-        <h3>Core Pharm D Subjects</h3>
-        <p>Log study hours across Pharmacology, Pharmaceutics, Clinical Pharmacy, Medicinal Chemistry, and Biopharmaceutics.</p>
-      </div>
-      <div class="feature">
-        <div class="ficon">🏥</div>
-        <h3>Hospital &amp; Ward Rotations</h3>
-        <p>Record SOAP notes practice, prescription auditing, ADR monitoring, community pharmacy, and industrial training hours.</p>
-      </div>
-      <div class="feature">
-        <div class="ficon">☁️</div>
-        <h3>Cloud-Synced Portfolio</h3>
-        <p>Your records sync securely with Firebase Cloud so you can access your progress from any device or export CSV reports.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" style="padding-top:0">
-    <h2>Clinical Workflow</h2>
-    <p class="sub">Four simple steps to maintain your Pharm D portfolio.</p>
-    <div class="steps">
-      <div class="step"><b>1</b><h3>Launch Tracker</h3><p style="color:var(--muted);font-size:.9rem">Click Open Clinical Tracker to get started.</p></div>
-      <div class="step"><b>2</b><h3>Student Profile</h3><p style="color:var(--muted);font-size:.9rem">Sign in with your email, university, and roll number.</p></div>
-      <div class="step"><b>3</b><h3>Log Clinical Hours</h3><p style="color:var(--muted);font-size:.9rem">Record subjects, hospital rotations, and clinical notes.</p></div>
-      <div class="step"><b>4</b><h3>Track &amp; Export</h3><p style="color:var(--muted);font-size:.9rem">Monitor daily goals and export reports anytime.</p></div>
-    </div>
-  </section>
-
-  <section class="section" style="padding-top:0">
     <div class="owner">
       <div style="display:flex;gap:20px;align-items:center">
         <div class="avatar">W</div>
         <div>
-          <p style="font-size:.78rem;letter-spacing:1.1px;font-weight:700;opacity:.85">PLATFORM CREATOR &amp; LEAD</p>
+          <p style="font-size:.78rem;letter-spacing:1px;font-weight:700;opacity:.8">CREATED BY</p>
           <h3>Wasi Khan</h3>
-          <p>Contact: <a href="mailto:professor.bunny147@gmail.com">professor.bunny147@gmail.com</a></p>
+          <p>For queries, feedback, or academic collaborations: <a href="mailto:professor.bunny147@gmail.com">professor.bunny147@gmail.com</a></p>
         </div>
       </div>
-      <a class="btn btn-ghost" style="text-decoration:none;color:var(--ink)" href="mailto:professor.bunny147@gmail.com">Contact Developer</a>
+      <a class="btn btn-ghost" style="text-decoration:none;color:var(--ink)" href="mailto:professor.bunny147@gmail.com">Send Email</a>
     </div>
   </section>
 
-  <div class="cta">
-    <h2 style="margin-bottom:14px">Ready to log your clinical &amp; study hours?</h2>
-    <button class="btn btn-primary btn-lg" onclick="go('register')">Open Clinical Tracker &rarr;</button>
+  <div style="padding:0 24px">
+    <div class="cta-box">
+      <h2>Ready to stay consistent with your Pharm D goals?</h2>
+      <p>Organize your semester subjects and clinical rotations in one clean dashboard.</p>
+      <button class="btn btn-primary btn-lg" onclick="go('register')">Open My Tracker &rarr;</button>
+    </div>
   </div>
-
-  <footer>&copy; <span id="yr"></span> Pharm D Clinical &amp; Academic Progress Tracker &middot; Created by Wasi Khan &middot; <a href="mailto:professor.bunny147@gmail.com">professor.bunny147@gmail.com</a></footer>
 </main>
 
-<!-- REGISTER / LOGIN VIEW -->
+<!-- STUDENT PROFILE / LOGIN VIEW -->
 <main id="view-register" class="hidden">
   <div class="reg-wrap">
     <button class="back" onclick="go('welcome')">&larr; Back to Home</button>
     <div class="panel">
-      <h2>Student Clinical Profile</h2>
-      <p class="sub">Enter your details to load or create your cloud-synced Pharm D logbook.</p>
+      <h2>Student Profile</h2>
+      <p class="sub">Enter your details to open or resume your personal Pharm D progress tracker.</p>
       <form id="regForm" novalidate>
         <div class="field" id="f-name">
           <label for="name">Full Name</label>
@@ -254,19 +488,19 @@ footer{border-top:1px solid var(--line);background:#fff;text-align:center;paddin
           <div class="err">Please enter your full name.</div>
         </div>
         <div class="field" id="f-email">
-          <label for="email">Email Address (Cloud ID)</label>
+          <label for="email">Email Address</label>
           <input id="email" type="email" placeholder="yourname@example.com" autocomplete="email">
-          <small>Used to sync and retrieve your records from the cloud database.</small>
+          <small>Your progress is linked to your email address and saves automatically.</small>
           <div class="err">Please enter a valid email address.</div>
         </div>
         <div class="field" id="f-uni">
-          <label for="uni">University / Pharmacy Institute</label>
-          <input id="uni" type="text" placeholder="e.g. University of Peshawar / Punjab University" autocomplete="organization">
+          <label for="uni">University / Institute Name</label>
+          <input id="uni" type="text" placeholder="e.g. University of Peshawar" autocomplete="organization">
           <div class="err">Please enter your university name.</div>
         </div>
         <div class="row2">
           <div class="field" id="f-roll">
-            <label for="roll">Roll / Registration No.</label>
+            <label for="roll">Roll Number</label>
             <input id="roll" type="text" placeholder="e.g. 21-PHARM-045">
             <div class="err">Please enter your roll number.</div>
           </div>
@@ -278,12 +512,14 @@ footer{border-top:1px solid var(--line);background:#fff;text-align:center;paddin
               <option>3rd Year (3rd Prof)</option>
               <option>4th Year (4th Prof)</option>
               <option>5th Year (Final Prof)</option>
-              <option>Clinical Internship / House Job</option>
+              <option>Internship / House Job</option>
             </select>
           </div>
         </div>
-        <button id="regSubmitBtn" class="btn btn-primary" style="width:100%;margin-top:8px" type="submit">Connect &amp; Open Tracker &rarr;</button>
-        <p style="color:var(--muted);font-size:.78rem;margin-top:12px;text-align:center">☁️ Connected to <b>pharm-d-progress</b> cloud database with automatic local backup.</p>
+        <button id="regSubmitBtn" class="btn btn-primary" style="width:100%;margin-top:8px" type="submit">Continue to Tracker &rarr;</button>
+        <p style="color:var(--subtle);font-size:.78rem;margin-top:14px;text-align:center">
+          By continuing, you agree to our <button type="button" class="footer-btn" style="font-size:.78rem;text-decoration:underline" onclick="go('privacy')">Privacy Policy</button>.
+        </p>
       </form>
     </div>
   </div>
@@ -298,10 +534,10 @@ footer{border-top:1px solid var(--line);background:#fff;text-align:center;paddin
         <div class="meta" id="dMeta"></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-ghost btn-sm" onclick="exportCSV()" title="Download Excel/CSV Clinical Log">📊 Export CSV</button>
-        <button class="btn btn-ghost btn-sm" onclick="exportData()" title="Download JSON Backup">⬇ Backup</button>
-        <label class="btn btn-ghost btn-sm" style="cursor:pointer" title="Restore JSON Backup">⬆ Restore<input type="file" id="importFile" accept=".json" class="hidden"></label>
-        <button class="btn btn-primary" onclick="openEntry()">+ Log Clinical / Study Activity</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportCSV()">Export CSV</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportData()">Backup</button>
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer">Restore<input type="file" id="importFile" accept=".json" class="hidden"></label>
+        <button class="btn btn-primary" onclick="openEntry()">+ Add Activity</button>
       </div>
     </div>
 
@@ -324,24 +560,24 @@ footer{border-top:1px solid var(--line);background:#fff;text-align:center;paddin
 
     <div class="cols">
       <div class="card">
-        <h3><span id="chartTitle">Hours logged</span><span style="font-size:.8rem;color:var(--muted);font-weight:600" id="chartSub"></span></h3>
+        <h3><span id="chartTitle">Hours logged</span><span style="font-size:.8rem;color:var(--subtle);font-weight:600" id="chartSub"></span></h3>
         <div class="chart" id="chart"></div>
         <div class="xlabels" id="xlabels"></div>
         <div class="goalline" id="goalline"></div>
       </div>
       <div class="card">
-        <h3>Daily Target Progress</h3>
+        <h3>Goal Progress</h3>
         <div class="ringbox">
           <div class="ring">
             <svg width="150" height="150" viewBox="0 0 150 150">
               <circle cx="75" cy="75" r="62" fill="none" stroke="#e2e8f0" stroke-width="14"/>
-              <circle id="ringArc" cx="75" cy="75" r="62" fill="none" stroke="#0d6e66" stroke-width="14" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6" style="transition:stroke-dashoffset .6s"/>
+              <circle id="ringArc" cx="75" cy="75" r="62" fill="none" stroke="#0d766e" stroke-width="14" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6" style="transition:stroke-dashoffset .6s"/>
             </svg>
             <div class="center" id="ringTxt">0%</div>
           </div>
           <div id="ringSub" style="color:var(--muted);font-size:.88rem"></div>
           <div class="field" style="width:100%;margin:6px 0 0">
-            <label for="goal">Daily study/clinical target (hours)</label>
+            <label for="goal">Daily target (hours)</label>
             <input id="goal" type="number" min="0.5" max="16" step="0.5">
           </div>
         </div>
@@ -350,16 +586,16 @@ footer{border-top:1px solid var(--line);background:#fff;text-align:center;paddin
 
     <div class="cols">
       <div class="card">
-        <h3><span id="listTitle">Clinical &amp; Study Logs</span></h3>
+        <h3><span id="listTitle">Activities</span></h3>
         <div class="entries" id="entries"></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:18px">
         <div class="card">
-          <h3>Hours by Category</h3>
+          <h3>By Category</h3>
           <div id="cats"></div>
         </div>
         <div class="card">
-          <h3>Top Subjects &amp; Rotations (All Time)</h3>
+          <h3>Subjects &amp; Rotations (All Time)</h3>
           <div id="subjects"></div>
         </div>
       </div>
@@ -367,30 +603,80 @@ footer{border-top:1px solid var(--line);background:#fff;text-align:center;paddin
   </div>
 </main>
 
-<!-- MODAL -->
+<!-- PRIVACY POLICY VIEW -->
+<main id="view-privacy" class="hidden">
+  <div class="legal-wrap">
+    <button class="back" onclick="go(user ? 'dashboard' : 'welcome')">&larr; Back</button>
+    <div class="legal-card">
+      <h1>Privacy Policy</h1>
+      <span class="updated">Last updated: November 2026 &middot; Pharm D Progress Tracker</span>
+
+      <p>Pharm D Progress Tracker ("we", "our", or "the platform"), created by Wasi Khan, is committed to respecting and protecting the privacy of pharmacy students using our academic and clinical progress tracking service.</p>
+
+      <h3>1. Information We Collect</h3>
+      <p>When you set up your student profile and log your academic progress, we collect only the information you voluntarily provide:</p>
+      <ul>
+        <li><strong>Student Profile Information:</strong> Full name, email address, university or institute name, roll number, and current professional year.</li>
+        <li><strong>Academic &amp; Clinical Logs:</strong> Dates, categories (such as Subject Study, Hospital Internship, or Clinical Ward Rotations), activity titles, study hours, completion status, and optional personal study notes.</li>
+      </ul>
+
+      <h3>2. How We Use Your Information</h3>
+      <p>Your information is used strictly to provide and improve your personal tracking experience:</p>
+      <ul>
+        <li>To identify your profile and automatically save and restore your study logs across sessions.</li>
+        <li>To calculate your daily, weekly, monthly, and yearly study statistics and goal progress.</li>
+        <li>To allow you to export your own records in CSV or JSON format for personal backup or academic supervision.</li>
+      </ul>
+
+      <h3>3. Data Protection &amp; Sharing</h3>
+      <p>We do not sell, rent, trade, or share your personal information or academic records with third-party advertisers or external organizations. Your data is used exclusively to power your personal progress tracker.</p>
+
+      <h3>4. Your Rights &amp; Control Over Data</h3>
+      <p>You remain in full control of your records at all times. Inside the tracker dashboard, you can edit or delete any individual log entry, download a complete copy of your records, or sign out of your profile whenever you wish. For data deletion requests or privacy inquiries, please contact us directly.</p>
+
+      <h3>5. Contact Information</h3>
+      <p>If you have any questions about this Privacy Policy or how your data is handled, please contact the platform administrator:</p>
+      <p style="margin-top:8px"><strong>Wasi Khan</strong><br>Email: <a href="mailto:professor.bunny147@gmail.com" style="color:var(--primary);font-weight:600">professor.bunny147@gmail.com</a></p>
+    </div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-in">
+    <div>&copy; <span id="yr"></span> Pharm D Progress Tracker &middot; Created by Wasi Khan</div>
+    <div class="footer-links">
+      <button class="footer-btn" onclick="go('welcome')">Home</button>
+      <button class="footer-btn" onclick="go('privacy')">Privacy Policy</button>
+      <a href="mailto:professor.bunny147@gmail.com">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ACTIVITY MODAL -->
 <div class="overlay hidden" id="modalWrap">
   <div class="modal" role="dialog" aria-modal="true">
-    <h3 id="modalTitle">Log Clinical / Study Activity</h3>
+    <h3 id="modalTitle">Add Activity</h3>
     <form id="entryForm" novalidate>
       <div class="row2">
         <div class="field"><label for="eDate">Date</label><input type="date" id="eDate" required></div>
         <div class="field"><label for="eCat">Category</label><select id="eCat"></select></div>
       </div>
       <div class="field" id="f-title">
-        <label for="eTitle">Subject / Clinical Rotation Title</label>
-        <input id="eTitle" list="subjectList" placeholder="e.g. Pharmacology, Ward Rounds, Prescription Audit" maxlength="90">
+        <label for="eTitle">Subject / Rotation Title</label>
+        <input id="eTitle" list="subjectList" placeholder="e.g. Pharmacology, Ward Rounds, Dispensing" maxlength="90">
         <datalist id="subjectList"></datalist>
-        <small>Select a Pharm D subject/rotation or enter your own.</small>
-        <div class="err">Please enter a subject or activity title.</div>
+        <small>Select a Pharm D subject or enter your own activity.</small>
+        <div class="err">Please enter a title.</div>
       </div>
       <div class="row2">
         <div class="field" id="f-hours">
-          <label for="eHours">Duration (Hours)</label>
+          <label for="eHours">Hours Spent</label>
           <input type="number" id="eHours" min="0.25" max="24" step="0.25" placeholder="e.g. 2.5">
           <div class="err">Enter hours between 0.25 and 24.</div>
         </div>
         <div class="field">
-          <label for="eStatus">Completion Status</label>
+          <label for="eStatus">Status</label>
           <select id="eStatus">
             <option>Completed</option>
             <option>In Progress</option>
@@ -399,12 +685,12 @@ footer{border-top:1px solid var(--line);background:#fff;text-align:center;paddin
         </div>
       </div>
       <div class="field">
-        <label for="eNotes">Clinical Notes / Key Learnings (Optional)</label>
-        <textarea id="eNotes" rows="3" maxlength="500" placeholder="e.g. Reviewed antibiotic protocols, drug interactions, or SOAP notes..."></textarea>
+        <label for="eNotes">Notes (Optional)</label>
+        <textarea id="eNotes" rows="3" maxlength="500" placeholder="Key concepts learned, ward cases, or dispensing notes..."></textarea>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
-        <button type="submit" class="btn btn-primary" id="saveEntryBtn">Save to Cloud</button>
+        <button type="submit" class="btn btn-primary" id="saveEntryBtn">Save</button>
       </div>
     </form>
   </div>
@@ -416,7 +702,6 @@ footer{border-top:1px solid var(--line);background:#fff;text-align:center;paddin
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// Firebase Configuration
 const firebaseConfig = {
   apiKey: "AIzaSyB4giwS3xI0vuxsuaq4hXQiBr1105w9zk0",
   authDomain: "pharm-d-progress.firebaseapp.com",
@@ -424,16 +709,16 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const firestore = getFirestore(app);
+const db = getFirestore(app);
 
 const CATS = {
-  "Subject Study": "#0d6e66",
+  "Subject Study": "#0d766e",
   "Hospital Internship": "#0284c7",
   "Clinical Ward Rotation": "#d97706",
-  "Pharmaceutics / Lab": "#7c3aed",
+  "Lab / Practical": "#7c3aed",
   "Community Pharmacy": "#059669",
-  "Exam / Viva Prep": "#dc2626",
-  "Research / Case Study": "#0891b2",
+  "Assignment / Exam": "#dc2626",
+  "Research Project": "#0891b2",
   "Other": "#64748b"
 };
 
@@ -447,26 +732,26 @@ const SUBJECTS = [
   "Physical Pharmacy", "Pharmaceutical Jurisprudence", "Pharmacoepidemiology",
   "Drug Regulatory Affairs", "Pharmacoeconomics", "Toxicology", "Biostatistics",
   "Medicine Ward Rotation", "Pediatrics Ward Rotation", "Surgery Ward Rotation",
-  "Cardiology Ward Rotation", "Emergency / ICU Rotation", "Prescription Auditing & Dispensing",
-  "ADR Monitoring & Pharmacovigilance", "Industrial Pharmacy Training", "Research Project / Thesis"
+  "Cardiology Ward Rotation", "Prescription Auditing & Dispensing",
+  "Industrial Pharmacy Training", "Research Project / Thesis"
 ];
 
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const MON3 = MONTHS.map(m => m.slice(0,3));
 const DAYS3 = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const DB_KEY = "pdpt_users_v2", CUR_KEY = "pdpt_current_v2";
+const STORE_KEY = "pdpt_users_v3", CUR_KEY = "pdpt_current_v3";
 
-function loadLocalDB(){ try{ return JSON.parse(localStorage.getItem(DB_KEY)) || {}; }catch(e){ return {}; } }
-function saveLocalDB(d){ try{ localStorage.setItem(DB_KEY, JSON.stringify(d)); }catch(e){} }
+function loadCache(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }catch(e){ return {}; } }
+function saveCache(d){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){} }
 function getCur(){ try{ return localStorage.getItem(CUR_KEY) || ""; }catch(e){ return ""; } }
 function setCur(v){ try{ if(v) localStorage.setItem(CUR_KEY, v); else localStorage.removeItem(CUR_KEY); }catch(e){} }
 
-let localDb = loadLocalDB();
+let cache = loadCache();
 let user = null;
 let period = "day";
 let anchor = new Date();
 let editingId = null;
-let unsubscribeUser = null;
+let unsub = null;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -485,62 +770,44 @@ function toast(m){
   t.textContent = m;
   t.classList.add("show");
   clearTimeout(toastT);
-  toastT = setTimeout(() => t.classList.remove("show"), 2800);
+  toastT = setTimeout(() => t.classList.remove("show"), 2600);
 }
 
-function setSyncState(state, text){
-  const el = $("syncStatus");
-  if(!user){ el.classList.add("hidden"); return; }
-  el.classList.remove("hidden", "syncing", "offline");
-  if(state === "syncing") el.classList.add("syncing");
-  if(state === "offline") el.classList.add("offline");
-  $("syncText").textContent = text;
-}
-
-// Save to both LocalStorage & Firebase Firestore
-async function persistUser(){
+// Silent background save (no storage details shown to user)
+async function autoSave(){
   if(!user || !user.profile || !user.profile.email) return;
   const email = user.profile.email;
-  localDb[email] = user;
-  saveLocalDB(localDb);
-  setSyncState("syncing", "Syncing...");
+  cache[email] = user;
+  saveCache(cache);
   try {
-    await setDoc(doc(firestore, "users", email), {
+    await setDoc(doc(db, "users", email), {
       profile: user.profile,
       entries: user.entries || [],
       goal: user.goal || 4,
       updatedAt: Date.now()
     }, { merge: true });
-    setSyncState("synced", "Cloud Synced");
   } catch (err) {
-    console.error("Firebase save error:", err);
-    setSyncState("offline", "Saved Locally");
-    toast("Saved locally (check internet or Firebase rules).");
+    // Silent fallback; cached safely
   }
 }
 
-// Real-time listener for user document
-function attachCloudListener(email){
-  if(unsubscribeUser) unsubscribeUser();
-  unsubscribeUser = onSnapshot(doc(firestore, "users", email), (snap) => {
+function listenUser(email){
+  if(unsub) unsub();
+  unsub = onSnapshot(doc(db, "users", email), (snap) => {
     if(snap.exists() && user && user.profile.email === email){
       const data = snap.data();
       user.profile = data.profile || user.profile;
       user.entries = Array.isArray(data.entries) ? data.entries : [];
       user.goal = typeof data.goal === "number" ? data.goal : 4;
-      localDb[email] = user;
-      saveLocalDB(localDb);
-      setSyncState("synced", "Cloud Synced");
+      cache[email] = user;
+      saveCache(cache);
       if(!$("view-dashboard").classList.contains("hidden")) renderAll();
     }
-  }, (err) => {
-    console.warn("Realtime sync warning:", err);
-    setSyncState("offline", "Local Mode");
-  });
+  }, () => {});
 }
 
 function go(view){
-  ["welcome","register","dashboard"].forEach(v => $("view-"+v).classList.toggle("hidden", v !== view));
+  ["welcome","register","dashboard","privacy"].forEach(v => $("view-"+v).classList.toggle("hidden", v !== view));
   window.scrollTo(0,0);
   if(view === "register") prefillRegister();
   if(view === "dashboard") renderAll();
@@ -557,27 +824,27 @@ function updateTopbar(){
     $("whoami").textContent = user.profile.name;
     $("whoami").classList.remove("hidden");
     $("switchBtn").classList.remove("hidden");
-    setSyncState("synced", "Cloud Synced");
+    $("topCtaBtn").classList.add("hidden");
   } else {
     $("whoami").classList.add("hidden");
     $("switchBtn").classList.add("hidden");
-    $("syncStatus").classList.add("hidden");
+    $("topCtaBtn").classList.remove("hidden");
   }
 }
 
 window.logout = function(){
-  if(unsubscribeUser){ unsubscribeUser(); unsubscribeUser = null; }
+  if(unsub){ unsub(); unsub = null; }
   user = null;
   setCur("");
   updateTopbar();
   go("welcome");
-  toast("Signed out. Your cloud data is safe.");
+  toast("Signed out.");
 };
 
 function prefillRegister(){
   const last = getCur();
-  if(last && localDb[last]){
-    const p = localDb[last].profile;
+  if(last && cache[last]){
+    const p = cache[last].profile;
     $("name").value = p.name;
     $("email").value = p.email;
     $("uni").value = p.uni;
@@ -609,25 +876,22 @@ $("regForm").addEventListener("submit", async function(e){
 
   const btn = $("regSubmitBtn");
   btn.disabled = true;
-  btn.textContent = "Connecting to Cloud...";
+  btn.textContent = "Opening Tracker...";
 
-  let cloudData = null;
+  let remoteData = null;
   try {
-    const snap = await getDoc(doc(firestore, "users", email));
-    if(snap.exists()) cloudData = snap.data();
-  } catch (err) {
-    console.warn("Cloud fetch failed, using local fallback:", err);
-  }
+    const snap = await getDoc(doc(db, "users", email));
+    if(snap.exists()) remoteData = snap.data();
+  } catch (err) {}
 
-  const localExisting = localDb[email];
-  const base = cloudData || localExisting;
+  const existing = remoteData || cache[email];
 
-  if(base){
+  if(existing){
     user = {
       profile: { name, email, uni, roll, year },
-      entries: Array.isArray(base.entries) ? base.entries : [],
-      goal: typeof base.goal === "number" ? base.goal : 4,
-      created: base.created || Date.now()
+      entries: Array.isArray(existing.entries) ? existing.entries : [],
+      goal: typeof existing.goal === "number" ? existing.goal : 4,
+      created: existing.created || Date.now()
     };
   } else {
     user = {
@@ -639,18 +903,18 @@ $("regForm").addEventListener("submit", async function(e){
   }
 
   setCur(email);
-  await persistUser();
-  attachCloudListener(email);
+  await autoSave();
+  listenUser(email);
 
   btn.disabled = false;
-  btn.innerHTML = "Connect &amp; Open Tracker &rarr;";
+  btn.innerHTML = "Continue to Tracker &rarr;";
 
   anchor = new Date();
   period = "day";
   setTabs();
   updateTopbar();
   go("dashboard");
-  toast(base ? "Welcome back, " + name + "! Cloud data loaded." : "Clinical logbook created!");
+  toast(existing ? "Welcome back, " + name + "!" : "Tracker ready. Add your first activity!");
 });
 
 function range(){
@@ -706,8 +970,8 @@ $("todayBtn").onclick = () => { anchor = new Date(); renderAll(); };
 function renderAll(){
   if(!user) return;
   const p = user.profile, r = range();
-  $("dName").textContent = "Dr. / Student " + p.name.split(" ")[0] + " 🩺";
-  $("dMeta").innerHTML = `<span class="id-chip">🏥 ${esc(p.uni)}</span><span class="id-chip">🆔 ${esc(p.roll)}</span><span class="id-chip">🎓 ${esc(p.year)}</span><span>${esc(p.email)}</span>`;
+  $("dName").textContent = "Hello, " + p.name.split(" ")[0];
+  $("dMeta").innerHTML = `<span class="chip">${esc(p.uni)}</span><span class="chip">Roll No: ${esc(p.roll)}</span><span class="chip">${esc(p.year)}</span><span>${esc(p.email)}</span>`;
   $("plabel").textContent = label();
   $("goal").value = user.goal;
 
@@ -730,10 +994,10 @@ function renderAll(){
   const pct = target > 0 ? Math.min(100, Math.round(totalH / target * 100)) : 0;
 
   $("stats").innerHTML =
-    stat("Logged Hours", fmtH(totalH) + " h", period === "day" ? "on selected date" : "in this " + period) +
-    stat("Clinical & Study Logs", list.length, done + " completed") +
-    stat("Active Days", activeDays, "days with logged activity") +
-    stat("Cumulative Portfolio", fmtH(sumHours(all)) + " h", all.length + " total records");
+    stat("Total Hours", fmtH(totalH) + " h", period === "day" ? "on this day" : "in this " + period) +
+    stat("Activities", list.length, done + " completed") +
+    stat("Active Days", activeDays, "with logged work") +
+    stat("All Time", fmtH(sumHours(all)) + " h", all.length + " total activities");
 
   renderChart(list, r);
   renderRing(pct, totalH, target);
@@ -756,8 +1020,8 @@ function renderChart(list, r){
       labels.push(DAYS3[(d.getDay()+6)%7] + " " + d.getDate());
       hl.push(k === todayKey);
     }
-    $("chartTitle").textContent = "7-Day Clinical & Study Trend";
-    $("chartSub").textContent = "hours / day";
+    $("chartTitle").textContent = "Last 7 Days";
+    $("chartSub").textContent = "hours per day";
   } else if(period === "week"){
     for(let j=0; j<7; j++){
       const dd = addDays(r.s, j), kk = ymd(dd);
@@ -765,8 +1029,8 @@ function renderChart(list, r){
       labels.push(DAYS3[j] + " " + dd.getDate());
       hl.push(kk === todayKey);
     }
-    $("chartTitle").textContent = "Weekly Distribution";
-    $("chartSub").textContent = "hours / day";
+    $("chartTitle").textContent = "This Week";
+    $("chartSub").textContent = "hours per day";
   } else if(period === "month"){
     const n = r.e.getDate();
     for(let m=1; m<=n; m++){
@@ -775,8 +1039,8 @@ function renderChart(list, r){
       labels.push(m % 2 === 1 || n <= 16 ? "" + m : "");
       hl.push(k3 === todayKey);
     }
-    $("chartTitle").textContent = "Monthly Activity Log";
-    $("chartSub").textContent = "hours / day";
+    $("chartTitle").textContent = "This Month";
+    $("chartSub").textContent = "hours per day";
   } else {
     for(let mo=0; mo<12; mo++){
       const yr = r.s.getFullYear();
@@ -784,8 +1048,8 @@ function renderChart(list, r){
       labels.push(MON3[mo]);
       hl.push(yr === todayYear && mo === todayMonth);
     }
-    $("chartTitle").textContent = "Annual Academic & Rotation Overview";
-    $("chartSub").textContent = "hours / month";
+    $("chartTitle").textContent = "This Year";
+    $("chartSub").textContent = "hours per month";
   }
 
   let max = Math.max(...buckets, period === "year" ? user.goal * 5 : user.goal);
@@ -799,14 +1063,14 @@ function renderChart(list, r){
   });
   $("chart").innerHTML = html;
   $("xlabels").innerHTML = lab;
-  $("goalline").textContent = period === "year" ? "Blue bar highlights the current month." : `Daily target: ${fmtH(user.goal)} hours. Blue bar highlights today.`;
+  $("goalline").textContent = period === "year" ? "Blue bar marks the current month." : `Daily target: ${fmtH(user.goal)} hours. Blue bar marks today.`;
 }
 
 function renderRing(pct, h, target){
   const C = 389.6;
   $("ringArc").style.strokeDashoffset = C - C * pct / 100;
   $("ringTxt").textContent = pct + "%";
-  $("ringSub").textContent = target > 0 ? `${fmtH(h)} of ${fmtH(target)} target hours` : "Selected period is in the future";
+  $("ringSub").textContent = target > 0 ? `${fmtH(h)} of ${fmtH(target)} goal hours` : "This period has not started yet";
 }
 
 function renderCats(list){
@@ -814,7 +1078,7 @@ function renderCats(list){
   list.forEach(x => { tot[x.category] = (tot[x.category] || 0) + (+x.hours); });
   const keys = Object.keys(tot).sort((a, b) => tot[b] - tot[a]);
   if(!keys.length){
-    $("cats").innerHTML = '<div class="empty" style="padding:12px">No hours logged in this period.</div>';
+    $("cats").innerHTML = '<div class="empty" style="padding:12px">No data in this period.</div>';
     return;
   }
   const max = tot[keys[0]];
@@ -827,9 +1091,9 @@ function renderCats(list){
 }
 
 function renderEntries(list){
-  $("listTitle").textContent = "Clinical & Study Logs – " + label();
+  $("listTitle").textContent = "Activities – " + label();
   if(!list.length){
-    $("entries").innerHTML = '<div class="empty"><div class="big">📋</div><p>No clinical rotations or study logs recorded for this period.</p><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="openEntry()">+ Log Activity</button></div>';
+    $("entries").innerHTML = '<div class="empty"><div class="big">📋</div><p>No activities logged in this period yet.</p><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="openEntry()">+ Add Activity</button></div>';
     return;
   }
   const sorted = list.slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
@@ -841,12 +1105,12 @@ function renderEntries(list){
         <div class="body">
           <div class="t">${esc(x.title)}</div>
           <div class="m">
-            <span>📅 ${fmtDate(parse(x.date))}</span>
-            <span>🏷️ ${esc(x.category)}</span>
-            <span>⏱️ <b>${fmtH(+x.hours)} h</b></span>
+            <span>${fmtDate(parse(x.date))}</span>
+            <span>${esc(x.category)}</span>
+            <span><b>${fmtH(+x.hours)} h</b></span>
             <span class="badge ${cls}">${esc(x.status)}</span>
           </div>
-          ${x.notes ? `<div class="n">🩺 <b>Notes:</b> ${esc(x.notes)}</div>` : ""}
+          ${x.notes ? `<div class="n">${esc(x.notes)}</div>` : ""}
         </div>
         <div class="eactions">
           <button class="btn btn-ghost btn-sm" onclick="editEntry('${x.id}')">Edit</button>
@@ -867,7 +1131,7 @@ function renderSubjects(all){
   });
   const arr = Object.values(map).sort((a, b) => b.h - a.h).slice(0, 12);
   if(!arr.length){
-    $("subjects").innerHTML = '<div class="empty" style="padding:12px">Log activities to build your subject breakdown.</div>';
+    $("subjects").innerHTML = '<div class="empty" style="padding:12px">Add activities to see your subject summary.</div>';
     return;
   }
   $("subjects").innerHTML = arr.map(s => `<div class="subjrow"><span class="nm">${esc(s.name)}</span><span class="hs">${fmtH(s.h)} h · ${s.n}×</span></div>`).join("");
@@ -882,18 +1146,17 @@ $("goal").addEventListener("change", async function(){
   }
   user.goal = v;
   renderAll();
-  await persistUser();
-  toast("Daily target updated & synced.");
+  await autoSave();
+  toast("Daily goal updated.");
 });
 
-// Initialize dropdowns
 $("eCat").innerHTML = Object.keys(CATS).map(c => `<option>${c}</option>`).join("");
 $("subjectList").innerHTML = SUBJECTS.map(s => `<option value="${esc(s)}">`).join("");
 
 window.openEntry = function(){
   editingId = null;
-  $("modalTitle").textContent = "Log Clinical / Study Activity";
-  $("saveEntryBtn").textContent = "Save to Cloud";
+  $("modalTitle").textContent = "Add Activity";
+  $("saveEntryBtn").textContent = "Save";
   const r = range();
   let d = new Date();
   if(d < r.s || d > r.e) d = r.s;
@@ -913,8 +1176,8 @@ window.editEntry = function(id){
   const x = user.entries.find(e => e.id === id);
   if(!x) return;
   editingId = id;
-  $("modalTitle").textContent = "Edit Clinical / Study Log";
-  $("saveEntryBtn").textContent = "Update Cloud Record";
+  $("modalTitle").textContent = "Edit Activity";
+  $("saveEntryBtn").textContent = "Update";
   $("eDate").value = x.date;
   $("eCat").value = x.category;
   $("eTitle").value = x.title;
@@ -940,7 +1203,7 @@ $("entryForm").addEventListener("submit", async function(e){
 
   setInvalid("f-title", !okT);
   setInvalid("f-hours", !okH);
-  if(!date){ toast("Please select a date."); return; }
+  if(!date){ toast("Please choose a date."); return; }
   if(!(okT && okH)) return;
 
   const rec = {
@@ -955,7 +1218,7 @@ $("entryForm").addEventListener("submit", async function(e){
   if(editingId){
     const idx = user.entries.findIndex(x => x.id === editingId);
     if(idx > -1){ rec.id = editingId; user.entries[idx] = rec; }
-    toast("Record updated.");
+    toast("Activity updated.");
   } else {
     rec.id = uid();
     user.entries.push(rec);
@@ -965,31 +1228,31 @@ $("entryForm").addEventListener("submit", async function(e){
   closeModal();
   anchor = parse(date);
   renderAll();
-  await persistUser();
+  await autoSave();
 });
 
 window.delEntry = async function(id){
-  if(!confirm("Delete this clinical/study record?")) return;
+  if(!confirm("Delete this activity?")) return;
   user.entries = user.entries.filter(x => x.id !== id);
   renderAll();
-  await persistUser();
-  toast("Record deleted.");
+  await autoSave();
+  toast("Activity deleted.");
 };
 
-// Export CSV for Clinical Supervisors
 window.exportCSV = function(){
   if(!user || !user.entries.length){ toast("No records to export."); return; }
-  const rows = [["Date","Category","Subject / Rotation","Hours","Status","Clinical Notes"]];
+  const rows = [["Date","Category","Subject / Rotation","Hours","Status","Notes"]];
   user.entries.slice().sort((a,b) => a.date.localeCompare(b.date)).forEach(x => {
     rows.push([x.date, x.category, x.title, x.hours, x.status, x.notes || ""]);
   });
-  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("
+");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `PharmD-Clinical-Log-${user.profile.roll.replace(/[^a-z0-9]+/gi,"_")}.csv`;
+  a.download = `PharmD-Log-${user.profile.roll.replace(/[^a-z0-9]+/gi,"_")}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
-  toast("CSV Clinical Log downloaded.");
+  toast("CSV report downloaded.");
 };
 
 window.exportData = function(){
@@ -999,7 +1262,7 @@ window.exportData = function(){
   a.download = "pharmd-backup-" + user.profile.roll.replace(/[^a-z0-9]+/gi,"_") + ".json";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast("JSON Backup downloaded.");
+  toast("Backup downloaded.");
 };
 
 $("importFile").addEventListener("change", function(){
@@ -1011,7 +1274,7 @@ $("importFile").addEventListener("change", function(){
       const d = JSON.parse(rd.result);
       if(!d.profile || !Array.isArray(d.entries)) throw 0;
       if(d.profile.email !== user.profile.email){
-        if(!confirm("This backup belongs to " + d.profile.email + ". Merge entries into your current logbook?")) return;
+        if(!confirm("This backup belongs to " + d.profile.email + ". Merge entries into your current tracker?")) return;
       }
       const have = {};
       user.entries.forEach(x => { have[x.id] = 1; });
@@ -1032,8 +1295,8 @@ $("importFile").addEventListener("change", function(){
         }
       });
       renderAll();
-      await persistUser();
-      toast(added + " records restored & synced to cloud.");
+      await autoSave();
+      toast(added + " activities restored.");
     } catch(err){
       toast("Invalid backup file.");
     }
@@ -1045,13 +1308,14 @@ $("importFile").addEventListener("change", function(){
 // Boot
 $("yr").textContent = new Date().getFullYear();
 const cur = getCur();
-if(cur && localDb[cur]){
-  user = localDb[cur];
+if(cur && cache[cur]){
+  user = cache[cur];
   if(typeof user.goal !== "number") user.goal = 4;
-  attachCloudListener(cur);
+  listenUser(cur);
 }
 updateTopbar();
 if(location.hash === "#dashboard" && user) go("dashboard");
+else if(location.hash === "#privacy") go("privacy");
 </script>
 </body>
 </html>
