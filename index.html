@@ -380,4 +380,678 @@ footer{border-top:1px solid var(--line);background:#fff;text-align:center;paddin
         <label for="eTitle">Subject / Clinical Rotation Title</label>
         <input id="eTitle" list="subjectList" placeholder="e.g. Pharmacology, Ward Rounds, Prescription Audit" maxlength="90">
         <datalist id="subjectList"></datalist>
-        <small>Select a Pharm D subject/rotation
+        <small>Select a Pharm D subject/rotation or enter your own.</small>
+        <div class="err">Please enter a subject or activity title.</div>
+      </div>
+      <div class="row2">
+        <div class="field" id="f-hours">
+          <label for="eHours">Duration (Hours)</label>
+          <input type="number" id="eHours" min="0.25" max="24" step="0.25" placeholder="e.g. 2.5">
+          <div class="err">Enter hours between 0.25 and 24.</div>
+        </div>
+        <div class="field">
+          <label for="eStatus">Completion Status</label>
+          <select id="eStatus">
+            <option>Completed</option>
+            <option>In Progress</option>
+            <option>Planned</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="eNotes">Clinical Notes / Key Learnings (Optional)</label>
+        <textarea id="eNotes" rows="3" maxlength="500" placeholder="e.g. Reviewed antibiotic protocols, drug interactions, or SOAP notes..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveEntryBtn">Save to Cloud</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Firebase Configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyB4giwS3xI0vuxsuaq4hXQiBr1105w9zk0",
+  authDomain: "pharm-d-progress.firebaseapp.com",
+  projectId: "pharm-d-progress"
+};
+
+const app = initializeApp(firebaseConfig);
+const firestore = getFirestore(app);
+
+const CATS = {
+  "Subject Study": "#0d6e66",
+  "Hospital Internship": "#0284c7",
+  "Clinical Ward Rotation": "#d97706",
+  "Pharmaceutics / Lab": "#7c3aed",
+  "Community Pharmacy": "#059669",
+  "Exam / Viva Prep": "#dc2626",
+  "Research / Case Study": "#0891b2",
+  "Other": "#64748b"
+};
+
+const SUBJECTS = [
+  "Pharmacology & Therapeutics", "Clinical Pharmacy", "Pharmacotherapeutics",
+  "Hospital Pharmacy", "Community Pharmacy", "Pharmaceutics",
+  "Biopharmaceutics & Pharmacokinetics", "Medicinal Chemistry",
+  "Pharmaceutical Analysis", "Pharmacognosy", "Pharmaceutical Technology",
+  "Human Anatomy & Physiology", "Biochemistry", "Pathology", "Microbiology",
+  "Pharmaceutical Organic Chemistry", "Pharmaceutical Inorganic Chemistry",
+  "Physical Pharmacy", "Pharmaceutical Jurisprudence", "Pharmacoepidemiology",
+  "Drug Regulatory Affairs", "Pharmacoeconomics", "Toxicology", "Biostatistics",
+  "Medicine Ward Rotation", "Pediatrics Ward Rotation", "Surgery Ward Rotation",
+  "Cardiology Ward Rotation", "Emergency / ICU Rotation", "Prescription Auditing & Dispensing",
+  "ADR Monitoring & Pharmacovigilance", "Industrial Pharmacy Training", "Research Project / Thesis"
+];
+
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MON3 = MONTHS.map(m => m.slice(0,3));
+const DAYS3 = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const DB_KEY = "pdpt_users_v2", CUR_KEY = "pdpt_current_v2";
+
+function loadLocalDB(){ try{ return JSON.parse(localStorage.getItem(DB_KEY)) || {}; }catch(e){ return {}; } }
+function saveLocalDB(d){ try{ localStorage.setItem(DB_KEY, JSON.stringify(d)); }catch(e){} }
+function getCur(){ try{ return localStorage.getItem(CUR_KEY) || ""; }catch(e){ return ""; } }
+function setCur(v){ try{ if(v) localStorage.setItem(CUR_KEY, v); else localStorage.removeItem(CUR_KEY); }catch(e){} }
+
+let localDb = loadLocalDB();
+let user = null;
+let period = "day";
+let anchor = new Date();
+let editingId = null;
+let unsubscribeUser = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => n < 10 ? "0" + n : "" + n;
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+const parse = s => { const p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); };
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const startOfWeek = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()), wd = (x.getDay()+6)%7; return addDays(x, -wd); };
+const fmtH = h => { h = Math.round(h*100)/100; return h % 1 === 0 ? h.toFixed(0) : h.toString(); };
+const fmtDate = d => d.getDate() + " " + MON3[d.getMonth()] + " " + d.getFullYear();
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+let toastT;
+function toast(m){
+  const t = $("toast");
+  t.textContent = m;
+  t.classList.add("show");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function setSyncState(state, text){
+  const el = $("syncStatus");
+  if(!user){ el.classList.add("hidden"); return; }
+  el.classList.remove("hidden", "syncing", "offline");
+  if(state === "syncing") el.classList.add("syncing");
+  if(state === "offline") el.classList.add("offline");
+  $("syncText").textContent = text;
+}
+
+// Save to both LocalStorage & Firebase Firestore
+async function persistUser(){
+  if(!user || !user.profile || !user.profile.email) return;
+  const email = user.profile.email;
+  localDb[email] = user;
+  saveLocalDB(localDb);
+  setSyncState("syncing", "Syncing...");
+  try {
+    await setDoc(doc(firestore, "users", email), {
+      profile: user.profile,
+      entries: user.entries || [],
+      goal: user.goal || 4,
+      updatedAt: Date.now()
+    }, { merge: true });
+    setSyncState("synced", "Cloud Synced");
+  } catch (err) {
+    console.error("Firebase save error:", err);
+    setSyncState("offline", "Saved Locally");
+    toast("Saved locally (check internet or Firebase rules).");
+  }
+}
+
+// Real-time listener for user document
+function attachCloudListener(email){
+  if(unsubscribeUser) unsubscribeUser();
+  unsubscribeUser = onSnapshot(doc(firestore, "users", email), (snap) => {
+    if(snap.exists() && user && user.profile.email === email){
+      const data = snap.data();
+      user.profile = data.profile || user.profile;
+      user.entries = Array.isArray(data.entries) ? data.entries : [];
+      user.goal = typeof data.goal === "number" ? data.goal : 4;
+      localDb[email] = user;
+      saveLocalDB(localDb);
+      setSyncState("synced", "Cloud Synced");
+      if(!$("view-dashboard").classList.contains("hidden")) renderAll();
+    }
+  }, (err) => {
+    console.warn("Realtime sync warning:", err);
+    setSyncState("offline", "Local Mode");
+  });
+}
+
+function go(view){
+  ["welcome","register","dashboard"].forEach(v => $("view-"+v).classList.toggle("hidden", v !== view));
+  window.scrollTo(0,0);
+  if(view === "register") prefillRegister();
+  if(view === "dashboard") renderAll();
+  try{ history.replaceState(null, "", "#" + view); }catch(e){}
+}
+
+window.go = function(v){
+  if(v === "register" && user){ go("dashboard"); return; }
+  go(v);
+};
+
+function updateTopbar(){
+  if(user){
+    $("whoami").textContent = user.profile.name;
+    $("whoami").classList.remove("hidden");
+    $("switchBtn").classList.remove("hidden");
+    setSyncState("synced", "Cloud Synced");
+  } else {
+    $("whoami").classList.add("hidden");
+    $("switchBtn").classList.add("hidden");
+    $("syncStatus").classList.add("hidden");
+  }
+}
+
+window.logout = function(){
+  if(unsubscribeUser){ unsubscribeUser(); unsubscribeUser = null; }
+  user = null;
+  setCur("");
+  updateTopbar();
+  go("welcome");
+  toast("Signed out. Your cloud data is safe.");
+};
+
+function prefillRegister(){
+  const last = getCur();
+  if(last && localDb[last]){
+    const p = localDb[last].profile;
+    $("name").value = p.name;
+    $("email").value = p.email;
+    $("uni").value = p.uni;
+    $("roll").value = p.roll;
+    $("year").value = p.year;
+  }
+}
+
+function setInvalid(id, bad){ $(id).classList.toggle("invalid", bad); }
+
+$("regForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  const name = $("name").value.trim();
+  const email = $("email").value.trim().toLowerCase();
+  const uni = $("uni").value.trim();
+  const roll = $("roll").value.trim();
+  const year = $("year").value;
+
+  const okName = name.length > 1;
+  const okEmail = /^[a-z0-9._%+\-]+@[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,}$/.test(email);
+  const okUni = uni.length > 1;
+  const okRoll = roll.length > 0;
+
+  setInvalid("f-name", !okName);
+  setInvalid("f-email", !okEmail);
+  setInvalid("f-uni", !okUni);
+  setInvalid("f-roll", !okRoll);
+  if(!(okName && okEmail && okUni && okRoll)) return;
+
+  const btn = $("regSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Connecting to Cloud...";
+
+  let cloudData = null;
+  try {
+    const snap = await getDoc(doc(firestore, "users", email));
+    if(snap.exists()) cloudData = snap.data();
+  } catch (err) {
+    console.warn("Cloud fetch failed, using local fallback:", err);
+  }
+
+  const localExisting = localDb[email];
+  const base = cloudData || localExisting;
+
+  if(base){
+    user = {
+      profile: { name, email, uni, roll, year },
+      entries: Array.isArray(base.entries) ? base.entries : [],
+      goal: typeof base.goal === "number" ? base.goal : 4,
+      created: base.created || Date.now()
+    };
+  } else {
+    user = {
+      profile: { name, email, uni, roll, year },
+      entries: [],
+      goal: 4,
+      created: Date.now()
+    };
+  }
+
+  setCur(email);
+  await persistUser();
+  attachCloudListener(email);
+
+  btn.disabled = false;
+  btn.innerHTML = "Connect &amp; Open Tracker &rarr;";
+
+  anchor = new Date();
+  period = "day";
+  setTabs();
+  updateTopbar();
+  go("dashboard");
+  toast(base ? "Welcome back, " + name + "! Cloud data loaded." : "Clinical logbook created!");
+});
+
+function range(){
+  let s, e;
+  if(period === "day"){
+    s = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate()); e = s;
+  } else if(period === "week"){
+    s = startOfWeek(anchor); e = addDays(s, 6);
+  } else if(period === "month"){
+    s = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+    e = new Date(anchor.getFullYear(), anchor.getMonth()+1, 0);
+  } else {
+    s = new Date(anchor.getFullYear(), 0, 1);
+    e = new Date(anchor.getFullYear(), 11, 31);
+  }
+  return { s, e };
+}
+
+function label(){
+  const r = range();
+  if(period === "day") return r.s.toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"short", year:"numeric"});
+  if(period === "week") return fmtDate(r.s) + " – " + fmtDate(r.e);
+  if(period === "month") return MONTHS[r.s.getMonth()] + " " + r.s.getFullYear();
+  return "" + r.s.getFullYear();
+}
+
+const inRange = (en, r) => { const d = parse(en.date); return d >= r.s && d <= r.e; };
+const sumHours = list => list.reduce((a, b) => a + (+b.hours || 0), 0);
+
+function step(dir){
+  if(period === "day") anchor = addDays(anchor, dir);
+  else if(period === "week") anchor = addDays(anchor, 7*dir);
+  else if(period === "month") anchor = new Date(anchor.getFullYear(), anchor.getMonth()+dir, 1);
+  else anchor = new Date(anchor.getFullYear()+dir, 0, 1);
+  renderAll();
+}
+
+function setTabs(){
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.p === period));
+}
+
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab");
+  if(!b) return;
+  period = b.dataset.p;
+  setTabs();
+  renderAll();
+});
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("todayBtn").onclick = () => { anchor = new Date(); renderAll(); };
+
+function renderAll(){
+  if(!user) return;
+  const p = user.profile, r = range();
+  $("dName").textContent = "Dr. / Student " + p.name.split(" ")[0] + " 🩺";
+  $("dMeta").innerHTML = `<span class="id-chip">🏥 ${esc(p.uni)}</span><span class="id-chip">🆔 ${esc(p.roll)}</span><span class="id-chip">🎓 ${esc(p.year)}</span><span>${esc(p.email)}</span>`;
+  $("plabel").textContent = label();
+  $("goal").value = user.goal;
+
+  const all = user.entries || [];
+  const list = all.filter(en => inRange(en, r));
+  const done = list.filter(x => x.status === "Completed").length;
+  const totalH = sumHours(list);
+
+  const daySet = {};
+  list.forEach(x => { daySet[x.date] = 1; });
+  const activeDays = Object.keys(daySet).length;
+
+  let today = new Date();
+  today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const last = r.e < today ? r.e : today;
+  let daysCount = last < r.s ? 0 : Math.round((last - r.s)/86400000) + 1;
+  if(period === "day") daysCount = 1;
+
+  const target = daysCount * user.goal;
+  const pct = target > 0 ? Math.min(100, Math.round(totalH / target * 100)) : 0;
+
+  $("stats").innerHTML =
+    stat("Logged Hours", fmtH(totalH) + " h", period === "day" ? "on selected date" : "in this " + period) +
+    stat("Clinical & Study Logs", list.length, done + " completed") +
+    stat("Active Days", activeDays, "days with logged activity") +
+    stat("Cumulative Portfolio", fmtH(sumHours(all)) + " h", all.length + " total records");
+
+  renderChart(list, r);
+  renderRing(pct, totalH, target);
+  renderCats(list);
+  renderEntries(list);
+  renderSubjects(all);
+}
+
+const stat = (k, v, s) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+
+function renderChart(list, r){
+  const buckets = [], labels = [], hl = [];
+  const todayKey = ymd(new Date()), todayMonth = new Date().getMonth(), todayYear = new Date().getFullYear();
+
+  if(period === "day"){
+    const end = r.s;
+    for(let i=6; i>=0; i--){
+      const d = addDays(end, -i), k = ymd(d);
+      buckets.push(sumHours(user.entries.filter(x => x.date === k)));
+      labels.push(DAYS3[(d.getDay()+6)%7] + " " + d.getDate());
+      hl.push(k === todayKey);
+    }
+    $("chartTitle").textContent = "7-Day Clinical & Study Trend";
+    $("chartSub").textContent = "hours / day";
+  } else if(period === "week"){
+    for(let j=0; j<7; j++){
+      const dd = addDays(r.s, j), kk = ymd(dd);
+      buckets.push(sumHours(user.entries.filter(x => x.date === kk)));
+      labels.push(DAYS3[j] + " " + dd.getDate());
+      hl.push(kk === todayKey);
+    }
+    $("chartTitle").textContent = "Weekly Distribution";
+    $("chartSub").textContent = "hours / day";
+  } else if(period === "month"){
+    const n = r.e.getDate();
+    for(let m=1; m<=n; m++){
+      const d3 = new Date(r.s.getFullYear(), r.s.getMonth(), m), k3 = ymd(d3);
+      buckets.push(sumHours(user.entries.filter(x => x.date === k3)));
+      labels.push(m % 2 === 1 || n <= 16 ? "" + m : "");
+      hl.push(k3 === todayKey);
+    }
+    $("chartTitle").textContent = "Monthly Activity Log";
+    $("chartSub").textContent = "hours / day";
+  } else {
+    for(let mo=0; mo<12; mo++){
+      const yr = r.s.getFullYear();
+      buckets.push(sumHours(user.entries.filter(x => { const d = parse(x.date); return d.getFullYear() === yr && d.getMonth() === mo; })));
+      labels.push(MON3[mo]);
+      hl.push(yr === todayYear && mo === todayMonth);
+    }
+    $("chartTitle").textContent = "Annual Academic & Rotation Overview";
+    $("chartSub").textContent = "hours / month";
+  }
+
+  let max = Math.max(...buckets, period === "year" ? user.goal * 5 : user.goal);
+  if(max <= 0) max = 1;
+
+  let html = "", lab = "";
+  buckets.forEach((v, i) => {
+    const h = Math.round(v / max * 100);
+    html += `<div class="col" title="${esc(labels[i]||"")}: ${fmtH(v)} h"><div class="val">${v>0?fmtH(v):""}</div><div class="bar${v===0?" zero":""}${hl[i]?" today":""}" style="height:${Math.max(h, v>0?4:1)}%"></div></div>`;
+    lab += `<span>${esc(labels[i])}</span>`;
+  });
+  $("chart").innerHTML = html;
+  $("xlabels").innerHTML = lab;
+  $("goalline").textContent = period === "year" ? "Blue bar highlights the current month." : `Daily target: ${fmtH(user.goal)} hours. Blue bar highlights today.`;
+}
+
+function renderRing(pct, h, target){
+  const C = 389.6;
+  $("ringArc").style.strokeDashoffset = C - C * pct / 100;
+  $("ringTxt").textContent = pct + "%";
+  $("ringSub").textContent = target > 0 ? `${fmtH(h)} of ${fmtH(target)} target hours` : "Selected period is in the future";
+}
+
+function renderCats(list){
+  const tot = {};
+  list.forEach(x => { tot[x.category] = (tot[x.category] || 0) + (+x.hours); });
+  const keys = Object.keys(tot).sort((a, b) => tot[b] - tot[a]);
+  if(!keys.length){
+    $("cats").innerHTML = '<div class="empty" style="padding:12px">No hours logged in this period.</div>';
+    return;
+  }
+  const max = tot[keys[0]];
+  $("cats").innerHTML = keys.map(k => `
+    <div class="catrow">
+      <div class="top"><span>${esc(k)}</span><span>${fmtH(tot[k])} h</span></div>
+      <div class="catbar"><i style="width:${Math.round(tot[k]/max*100)}%;background:${CATS[k]||"#64748b"}"></i></div>
+    </div>
+  `).join("");
+}
+
+function renderEntries(list){
+  $("listTitle").textContent = "Clinical & Study Logs – " + label();
+  if(!list.length){
+    $("entries").innerHTML = '<div class="empty"><div class="big">📋</div><p>No clinical rotations or study logs recorded for this period.</p><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="openEntry()">+ Log Activity</button></div>';
+    return;
+  }
+  const sorted = list.slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  $("entries").innerHTML = sorted.map(x => {
+    const cls = "b-" + x.status.replace(/\s+/g, "-");
+    return `
+      <div class="entry">
+        <span class="edot" style="background:${CATS[x.category]||"#64748b"}"></span>
+        <div class="body">
+          <div class="t">${esc(x.title)}</div>
+          <div class="m">
+            <span>📅 ${fmtDate(parse(x.date))}</span>
+            <span>🏷️ ${esc(x.category)}</span>
+            <span>⏱️ <b>${fmtH(+x.hours)} h</b></span>
+            <span class="badge ${cls}">${esc(x.status)}</span>
+          </div>
+          ${x.notes ? `<div class="n">🩺 <b>Notes:</b> ${esc(x.notes)}</div>` : ""}
+        </div>
+        <div class="eactions">
+          <button class="btn btn-ghost btn-sm" onclick="editEntry('${x.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="delEntry('${x.id}')">Delete</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderSubjects(all){
+  const map = {};
+  all.forEach(x => {
+    const k = x.title.trim().toLowerCase();
+    if(!map[k]) map[k] = { name: x.title.trim(), h: 0, n: 0 };
+    map[k].h += +x.hours;
+    map[k].n++;
+  });
+  const arr = Object.values(map).sort((a, b) => b.h - a.h).slice(0, 12);
+  if(!arr.length){
+    $("subjects").innerHTML = '<div class="empty" style="padding:12px">Log activities to build your subject breakdown.</div>';
+    return;
+  }
+  $("subjects").innerHTML = arr.map(s => `<div class="subjrow"><span class="nm">${esc(s.name)}</span><span class="hs">${fmtH(s.h)} h · ${s.n}×</span></div>`).join("");
+}
+
+$("goal").addEventListener("change", async function(){
+  const v = parseFloat(this.value);
+  if(!(v >= 0.5 && v <= 16)){
+    this.value = user.goal;
+    toast("Target must be between 0.5 and 16 hours.");
+    return;
+  }
+  user.goal = v;
+  renderAll();
+  await persistUser();
+  toast("Daily target updated & synced.");
+});
+
+// Initialize dropdowns
+$("eCat").innerHTML = Object.keys(CATS).map(c => `<option>${c}</option>`).join("");
+$("subjectList").innerHTML = SUBJECTS.map(s => `<option value="${esc(s)}">`).join("");
+
+window.openEntry = function(){
+  editingId = null;
+  $("modalTitle").textContent = "Log Clinical / Study Activity";
+  $("saveEntryBtn").textContent = "Save to Cloud";
+  const r = range();
+  let d = new Date();
+  if(d < r.s || d > r.e) d = r.s;
+  $("eDate").value = ymd(d);
+  $("eCat").value = "Subject Study";
+  $("eTitle").value = "";
+  $("eHours").value = "";
+  $("eStatus").value = "Completed";
+  $("eNotes").value = "";
+  setInvalid("f-title", false);
+  setInvalid("f-hours", false);
+  $("modalWrap").classList.remove("hidden");
+  setTimeout(() => $("eTitle").focus(), 50);
+};
+
+window.editEntry = function(id){
+  const x = user.entries.find(e => e.id === id);
+  if(!x) return;
+  editingId = id;
+  $("modalTitle").textContent = "Edit Clinical / Study Log";
+  $("saveEntryBtn").textContent = "Update Cloud Record";
+  $("eDate").value = x.date;
+  $("eCat").value = x.category;
+  $("eTitle").value = x.title;
+  $("eHours").value = x.hours;
+  $("eStatus").value = x.status;
+  $("eNotes").value = x.notes || "";
+  setInvalid("f-title", false);
+  setInvalid("f-hours", false);
+  $("modalWrap").classList.remove("hidden");
+};
+
+window.closeModal = function(){ $("modalWrap").classList.add("hidden"); };
+$("modalWrap").addEventListener("mousedown", function(e){ if(e.target === this) closeModal(); });
+document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeModal(); });
+
+$("entryForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  const date = $("eDate").value;
+  const title = $("eTitle").value.trim();
+  const hours = parseFloat($("eHours").value);
+  const okT = title.length > 0;
+  const okH = hours >= 0.25 && hours <= 24;
+
+  setInvalid("f-title", !okT);
+  setInvalid("f-hours", !okH);
+  if(!date){ toast("Please select a date."); return; }
+  if(!(okT && okH)) return;
+
+  const rec = {
+    date,
+    category: $("eCat").value,
+    title,
+    hours,
+    status: $("eStatus").value,
+    notes: $("eNotes").value.trim()
+  };
+
+  if(editingId){
+    const idx = user.entries.findIndex(x => x.id === editingId);
+    if(idx > -1){ rec.id = editingId; user.entries[idx] = rec; }
+    toast("Record updated.");
+  } else {
+    rec.id = uid();
+    user.entries.push(rec);
+    toast("Activity saved.");
+  }
+
+  closeModal();
+  anchor = parse(date);
+  renderAll();
+  await persistUser();
+});
+
+window.delEntry = async function(id){
+  if(!confirm("Delete this clinical/study record?")) return;
+  user.entries = user.entries.filter(x => x.id !== id);
+  renderAll();
+  await persistUser();
+  toast("Record deleted.");
+};
+
+// Export CSV for Clinical Supervisors
+window.exportCSV = function(){
+  if(!user || !user.entries.length){ toast("No records to export."); return; }
+  const rows = [["Date","Category","Subject / Rotation","Hours","Status","Clinical Notes"]];
+  user.entries.slice().sort((a,b) => a.date.localeCompare(b.date)).forEach(x => {
+    rows.push([x.date, x.category, x.title, x.hours, x.status, x.notes || ""]);
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `PharmD-Clinical-Log-${user.profile.roll.replace(/[^a-z0-9]+/gi,"_")}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("CSV Clinical Log downloaded.");
+};
+
+window.exportData = function(){
+  const blob = new Blob([JSON.stringify(user, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "pharmd-backup-" + user.profile.roll.replace(/[^a-z0-9]+/gi,"_") + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast("JSON Backup downloaded.");
+};
+
+$("importFile").addEventListener("change", function(){
+  const f = this.files[0];
+  if(!f) return;
+  const rd = new FileReader();
+  rd.onload = async function(){
+    try {
+      const d = JSON.parse(rd.result);
+      if(!d.profile || !Array.isArray(d.entries)) throw 0;
+      if(d.profile.email !== user.profile.email){
+        if(!confirm("This backup belongs to " + d.profile.email + ". Merge entries into your current logbook?")) return;
+      }
+      const have = {};
+      user.entries.forEach(x => { have[x.id] = 1; });
+      let added = 0;
+      d.entries.forEach(x => {
+        if(x && x.date && x.title && x.hours && !have[x.id || ""]){
+          x.id = x.id || uid();
+          user.entries.push({
+            id: x.id,
+            date: String(x.date),
+            category: CATS[x.category] ? x.category : "Other",
+            title: String(x.title).slice(0,90),
+            hours: +x.hours,
+            status: ["Completed","In Progress","Planned"].includes(x.status) ? x.status : "Completed",
+            notes: String(x.notes || "").slice(0,500)
+          });
+          added++;
+        }
+      });
+      renderAll();
+      await persistUser();
+      toast(added + " records restored & synced to cloud.");
+    } catch(err){
+      toast("Invalid backup file.");
+    }
+  };
+  rd.readAsText(f);
+  this.value = "";
+});
+
+// Boot
+$("yr").textContent = new Date().getFullYear();
+const cur = getCur();
+if(cur && localDb[cur]){
+  user = localDb[cur];
+  if(typeof user.goal !== "number") user.goal = 4;
+  attachCloudListener(cur);
+}
+updateTopbar();
+if(location.hash === "#dashboard" && user) go("dashboard");
+</script>
+</body>
+</html>
